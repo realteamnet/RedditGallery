@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.7.0
+// @version      3.8.0
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it on (script menu); Reddit has full support (feeds, sorting, votes, comments).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js
@@ -13,6 +13,7 @@
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
+// @grant        GM_openInTab
 // @grant        GM_info
 // ==/UserScript==
 
@@ -298,23 +299,26 @@
     return false;
   };
 
-  const openUpdate = () => { try { window.open(UPDATE_URL, '_blank', 'noopener'); } catch { /* ignore */ } };
+  // Always a new tab, so the page (and an open gallery) stays where it is. The manager's
+  // own call comes first: window.open from a script can be blocked or reuse the tab.
+  function openUpdate() {
+    try { if (typeof GM_openInTab === 'function') { GM_openInTab(UPDATE_URL, { active: true, insert: true }); return; } } catch { /* next */ }
+    try { if (window.open(UPDATE_URL, '_blank', 'noopener')) return; } catch { /* next */ }
+    const a = el('a');
+    a.href = UPDATE_URL; a.target = '_blank'; a.rel = 'noopener';
+    root.append(a); a.click(); a.remove();
+  }
 
-  // A newer version is offered in a small bar at the top of the page, wherever the gallery
-  // or its button is present. Nothing opens until you ask; "Later" hides the bar for that
-  // version, and the header button stays.
+  // A newer version is shown on the Gallery button (a dot, a short jiggle, and an "Update"
+  // chip once the button is hovered) and as a button in the gallery header. Nothing opens
+  // until you ask.
   function offerUpdate(v) {
-    const b = $('#update');
-    b.textContent = `Update to ${v}`;
-    b.hidden = false;
+    const b = $('#update'), chip = $('.fab .fu');
+    b.textContent = chip.textContent = `Update to ${v}`;
+    b.hidden = chip.hidden = false;
+    fab.classList.add('new');
+    fab.title = `Open gallery (Alt+G). Version ${v} is available: point at the button and choose Update. Drag to move it.`;
     store.set('newVersion', v);                      // so the next page can offer it without asking the server
-    if (store.get('offered', '') === v || $('.upd')) return;
-    const bar = el('div', 'upd'), go = el('button', 'go', 'Update'), no = el('button', 'no', 'Later');
-    bar.setAttribute('role', 'status');
-    bar.append(el('span', '', `Gallery View ${v} is available`), go, no);
-    go.onclick = () => { bar.remove(); openUpdate(); };
-    no.onclick = () => { bar.remove(); store.set('offered', v); };
-    root.append(bar);                                // after .app, so it shows over an open gallery too
   }
 
   function checkUpdate(force) {
@@ -494,15 +498,22 @@
 .app:not(.reddit) .rd{display:none!important}
 button,select,input{font:inherit;color:inherit}
 .fab,.app{z-index:2147483647}
-.fab{position:fixed;left:50%;top:0;translate:-50% 0;font:600 13px/1 "Avenir Next","Segoe UI Variable",system-ui,sans-serif;color:#1c1d20;background:#e9b44c;border:0;border-radius:0 0 14px 14px;padding:7px 18px 9px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);opacity:.92;transition:opacity .15s,padding .15s;touch-action:none;user-select:none;-webkit-user-select:none}
-.fab:hover{opacity:1;padding-top:10px}
-.fab.free{border-radius:999px;padding:10px 16px;box-shadow:0 6px 22px rgba(0,0,0,.4)}
-.fab.drag{cursor:grabbing;transition:none;opacity:1}
-.upd{position:fixed;z-index:2147483647;top:44px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 7px 7px 16px;border-radius:999px;background:#1f2024;color:#ece9e3;border:1px solid #393c42;box-shadow:0 10px 30px rgba(0,0,0,.5);font:13px/1.3 "Avenir Next","Segoe UI Variable",system-ui,sans-serif;white-space:nowrap;color-scheme:dark}
-.upd span{overflow:hidden;text-overflow:ellipsis}
-.upd button{height:30px;padding:0 14px;border-radius:999px;cursor:pointer;font:inherit}
-.upd .go{background:#e9b44c;color:#1c1d20;border:0;font-weight:600}
-.upd .no{background:transparent;color:#9a9ca3;border:1px solid #393c42}
+.fab{position:fixed;left:50%;top:0;translate:-50% 0;height:auto;display:flex;align-items:center;font:600 13px/1 "Avenir Next","Segoe UI Variable",system-ui,sans-serif;color:#1c1d20;background:#e9b44c;border:0;border-radius:0 0 10px 10px;padding:3px 11px 4px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.3);opacity:.8;transition:opacity .15s,padding .18s;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:50% 0}
+.fab svg{display:block;width:13px;height:13px;fill:currentColor;pointer-events:none;flex:none}
+.fab .fl,.fab .fu{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .18s,opacity .15s,margin .18s,padding .18s}
+.fab .fu{font-size:11px;border-radius:999px;background:#1c1d20;color:#f0c666}
+.fab:is(:hover,:focus-visible,.drag){opacity:1;padding:7px 14px 8px;background:#f0c266}
+.fab:is(:hover,:focus-visible,.drag) .fl{max-width:90px;opacity:1;margin-left:7px}
+.fab:is(:hover,:focus-visible,.drag) .fu{max-width:150px;opacity:1;margin-left:9px;padding:4px 9px}
+.fab .fu:hover{background:#000;color:#fff}
+.fab.free{border-radius:999px;padding:7px;box-shadow:0 6px 22px rgba(0,0,0,.4);transform-origin:50% 50%}
+.fab.free:is(:hover,:focus-visible,.drag){padding:8px 14px}
+.fab.drag{cursor:grabbing;transition:none}
+.fab.new::after{content:"";position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #1c1d20}
+.fab.new{animation:wg-jig 5s ease-in-out 3}
+.fab.new:is(:hover,.drag){animation:none}
+@keyframes wg-jig{0%,14%,100%{transform:none}2%{transform:rotate(-11deg)}4.5%{transform:rotate(9deg)}7%{transform:rotate(-7deg)}9.5%{transform:rotate(4deg)}12%{transform:rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.fab.new{animation:none}}
 .app{--bg:#17181b;--panel:#1f2024;--ctl:#2a2c31;--ctl-h:#34373d;--line:#393c42;--text:#ece9e3;--mute:#9a9ca3;--faint:#6c6f76;--acc:#e9b44c;--acc-ink:#1c1d20;
   position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);color:var(--text);color-scheme:dark;font:14px/1.4 "Avenir Next","Segoe UI Variable",system-ui,sans-serif}
 .app.open{display:flex}
@@ -786,7 +797,7 @@ button.chip{font-weight:500}
   host.id = 'wg-host';
   const root = host.attachShadow({ mode: 'open' });
   setHTML(root, `
-<button class="fab" title="Open gallery (Alt+G). Drag to move it.">Gallery</button>
+<button class="fab" title="Open gallery (Alt+G). Drag to move it." aria-label="Gallery"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="8" rx="1.3"/><rect x="9" y="1" width="6" height="5" rx="1.3"/><rect x="1" y="11" width="6" height="4" rx="1.3"/><rect x="9" y="8" width="6" height="7" rx="1.3"/></svg><span class="fl">Gallery</span><span class="fu" hidden></span></button>
 <div class="app">
   <header>
     <span class="brand keep"><i></i>Gallery<small id="ver"></small></span>
@@ -1769,7 +1780,13 @@ button.chip{font-weight:500}
   };
   fab.addEventListener('pointerup', fabDrop);
   fab.addEventListener('pointercancel', fabDrop);
-  fab.onclick = () => { if (fabDragged) { fabDragged = false; return; } toggle(); };
+  fab.onclick = (e) => {
+    if (fabDragged) { fabDragged = false; return; }
+    // With pointer capture the click is reported on the button itself, so go by where it landed.
+    const chip = $('.fab .fu'), r = chip.getBoundingClientRect();
+    const onChip = e.target === chip || (r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+    if (onChip && !chip.hidden) openUpdate(); else toggle();
+  };
   statusEl.onclick = () => {
     if (S.loading || S.done) return;
     S.emptyStreak = 0;

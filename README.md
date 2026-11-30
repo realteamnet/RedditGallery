@@ -41,8 +41,9 @@ version. Install only one; if both are installed, only one runs on a page.
 ## Use
 
 - Click the **Gallery** button docked at the top centre of the page, or press **Alt+G**.
-  Drag the button along the top edge, or off it to anywhere on the page; it stays where
-  you put it. Drag it back to the top to dock it again.
+  The button is a small tab with an icon; it opens out to its full size when you point at
+  it. Drag it along the top edge, or off it to anywhere on the page; it stays where you
+  put it. Drag it back to the top to dock it again.
 - **Reddit is switched on from the start. Every other site is off** until you choose
   **Enable on (site)** in the userscript manager's menu for this script (the page
   reloads). **Disable on (site)** in the same menu switches a site off again, Reddit
@@ -73,8 +74,10 @@ version. Install only one; if both are installed, only one runs on a page.
   position ("2 / 5") stays inside the post's own pictures, a double arrow moves to another
   post. On a video a quick flick steps and a slower slide scrubs through it. Also Ctrl+wheel / pinch to zoom (up to 10×) and drag to pan, seek
   bar, loop, fit/fill, fullscreen.
-- Looks for a newer version at most every 15 minutes and offers it in a small bar at the
-  top of the page; nothing is installed until you choose **Update**.
+- Looks for a newer version at most every 15 minutes. When there is one, the Gallery
+  button gets a red dot and jiggles a few times; point at it and choose **Update to …**
+  (there is an Update button in the gallery header too). The update opens in a new tab,
+  so the page and an open gallery stay as they are. Nothing is installed until you ask.
 
 ### On any site (best effort)
 
