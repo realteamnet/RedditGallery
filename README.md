@@ -80,7 +80,7 @@ nothing on another site until you switch it on there.
   saved feed, goes to that page and opens it as a gallery straight away, for this tab
   only. Small back and forward arrows beside the page name in the title bar walk through
   the gallery pages you visited; on a touch screen, swipe in from the left or right
-  edge. Ctrl / shift click opens the page in a new tab.
+  edge of the grid (in the expanded view that swipe steps to the previous or next item). Ctrl / shift click opens the page in a new tab.
 - The options are icons; hover one to see what it does. They are grouped as Grid,
   Playback, Auto-play (gallery autoplay, its interval, autoscroll) and, on Reddit, Feeds
   (your saved feeds, save, delete, reload).
@@ -110,7 +110,8 @@ nothing on another site until you switch it on there.
   button mutes. Every page starts muted; the volume level is remembered. The icon is a
   speaker in a circle: with a wave (on), with an x (muted), struck through (no audio).
 - **Lightbox** — arrow keys or a sideways swipe to step through items, swipe up to go
-  back to the grid. Under every item is a bar with the navigation: double arrows go to
+  back to the grid. Above the post buttons is the media bar, the same bar in the same place
+  for a picture and a video, with the navigation: double arrows go to
   the previous or next post, and a post with several pictures also has gold single
   arrows that walk through them and wrap round at either end, with the position
   ("2 / 5") between them. A zoomed picture or video cannot be dragged off the screen: its
@@ -119,10 +120,9 @@ nothing on another site until you switch it on there.
   or double tap a picture or video to zoom in on that spot, drag to pan, and triple click
   or click beside it to zoom back out. Pinching with two fingers zooms the picture or
   video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit the screen or the width,
-  fullscreen. Videos have the gallery's own controls in a bar attached to the bottom edge
-  of the video (play / pause, time, seek bar, fullscreen), the same in every browser; a
-  click on the video or Space also plays and pauses. While zoomed in, that bar floats at the bottom of the screen, above the post buttons. On a tall screen the arrows move below a wide picture
-  instead of covering its sides.
+  fullscreen. On a video the media bar also has the gallery's own controls (play / pause,
+  the seek bar with the two times, sound, fullscreen), the same in every browser; a
+  click on the video or Space also plays and pauses.
 - Looks for a newer version at most every 15 minutes. When there is one, the Gallery
   button gets a red dot and jiggles a few times; point at it and choose **Update to …**
   (there is an Update button in the gallery header too). Your userscript manager then

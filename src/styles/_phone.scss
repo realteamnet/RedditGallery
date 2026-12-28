@@ -46,7 +46,7 @@
     padding: 6px;
   }
   .stage {
-    padding: 4px 8px 58px;
+    padding: 4px 8px 0;
   }
   .vc {
     gap: 3px;
@@ -57,25 +57,26 @@
   .vc.four .nav, .vc.four .tbi {
     width: 30px;
   }
-  .lb.vid .vc.four #vcNow {
-    display: none;
+  // The two times sit under the ends of the seek slider and take no width of their own,
+  // so the slider has all the room between the play and the sound button.
+  .vc .vt.vo {
+    display: flex;
+    align-items: flex-end;
+    width: 0;
+    min-width: 0;
+    height: 34px;
+    margin: -4px 0;
+    overflow: visible;
+    white-space: nowrap;
+    font-size: 10px;
+    line-height: 1;
+    pointer-events: none;
   }
-  // A video: the seek slider gets a row of its own, as long as the bar, so it is easy to
-  // drag with a thumb. The buttons are the second row.
-  .lb.vid .stage {
-    padding-bottom: 92px;
+  #vcNow {
+    justify-content: flex-start;
   }
-  .lb.vid .vc {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    row-gap: 0;
-    border-radius: 20px;
-  }
-  .lb.vid .vseek {
-    order: -1;
-    flex: 0 0 calc(100% - 20px);
-    margin: 0 10px;
-    height: 30px;
+  #vcDur {
+    justify-content: flex-end;
   }
   .pa .t {
     display: none;
@@ -107,8 +108,10 @@
     padding-right: 44px;
     box-sizing: border-box;
   }
+  .lb {
+    --gap: 5px;
+  }
   .postbar {
-    margin-bottom: 10px;
     border-radius: 22px;
   }
   .menu {

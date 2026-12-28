@@ -1,13 +1,17 @@
-// The bar under the media: arrows, play, seek, time, volume, fullscreen.
+// The media bar: arrows, play, seek, time, volume, fullscreen. It is a row of the expanded
+// view, docked between the stage and the post bar: the same place, width and look whatever
+// the media is. The gaps (bar to media, bar to post bar, post bar to the bottom) are --gap.
 
 .vc {
-  position: absolute;
-  translate: -50% 0;
+  position: relative;
   z-index: 2;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
+  width: min(720px, calc(100% - 24px));
+  margin: var(--gap) auto;
   padding: 4px 6px;
   border-radius: 999px;
   background: var(--panel);

@@ -76,7 +76,7 @@ export function showSlide(i, slide = 0) {
   // The grid may only have had a still or a short clip of this item.
   st.site.full?.(item)?.then((changed) => { if (changed && S.slides[st.lbIdx]?.item === item) showSlide(st.lbIdx); });
   dom.lb.querySelectorAll<HTMLElement>('.vo').forEach((n) => { n.hidden = item.type !== 'video'; });   // video-only controls
-  dom.lb.classList.toggle('vid', item.type === 'video');   // leaves room under a video for its bar
+  dom.lb.classList.toggle('vid', item.type === 'video');   // no blurred backdrop behind a video, no item count in the bar
   renderMute();                                     // greyed out when this video is known to be silent
   if (noSound()) showVol(false);
   renderNav();

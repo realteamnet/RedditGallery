@@ -1,4 +1,3 @@
-import { placeVc } from '../placeVc';
 import { media } from './media';
 import { st } from '../../state/st';
 import { dom } from '../../ui/dom';
@@ -15,7 +14,5 @@ export function drawZoom() {
     st.panY = lim(st.panY, m.offsetTop, m.offsetHeight * st.zoom, dom.lb.clientHeight - dom.stage.offsetTop);
   }
   if (m) m.style.transform = st.zoom === 1 ? '' : `translate(${st.panX}px,${st.panY}px) scale(${st.zoom})`;
-  const was = dom.stage.classList.contains('zoomed');
   dom.stage.classList.toggle('zoomed', st.zoom !== 1);
-  if (was !== (st.zoom !== 1)) placeVc();              // docks while zoomed, back under the video after
 }

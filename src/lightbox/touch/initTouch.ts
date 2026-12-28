@@ -10,7 +10,9 @@ import { trail } from '../../util/trail';
 export function initTouch() {
   dom.app.addEventListener('touchstart', (e) => {
     st.edge = null;
-    if (e.touches.length !== 1 || !dom.app.classList.contains('open') || st.zoom !== 1) return;
+    // Over the grid only. In the expanded view a swipe from the edge is an ordinary swipe:
+    // the previous or next item.
+    if (e.touches.length !== 1 || !dom.app.classList.contains('open') || dom.lb.classList.contains('open') || st.zoom !== 1) return;
     const { clientX: x, clientY: y } = e.touches[0], d = x <= 24 ? -1 : x >= innerWidth - 24 ? 1 : 0;
     if (d && trail.peek(d)) st.edge = { d, x, y };
   }, { capture: true, passive: true });
@@ -30,8 +32,8 @@ export function initTouch() {
     const atEnd = dom.stage.scrollTop + dom.stage.clientHeight >= dom.stage.scrollHeight - 1;
     const { clientX: x, clientY: y } = e.touches[0];
     st.touch = { x, y, atEnd, at: e.timeStamp, video: null };
-    const v = lbVideo();
-    if (v && v.duration > 0 && Number.isFinite(v.duration)) st.touch.video = v;
+    const v = lbVideo(), fromEdge = x <= 24 || x >= innerWidth - 24;   // from the edge it steps, it never scrubs
+    if (v && !fromEdge && v.duration > 0 && Number.isFinite(v.duration)) st.touch.video = v;
   }, { passive: true });
   dom.lb.addEventListener('touchmove', (e) => {
     const v = st.touch && st.touch.video;
