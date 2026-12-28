@@ -164,7 +164,6 @@ header {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
 }
 
 .dim {
@@ -174,14 +173,16 @@ header {
   margin-right: 4px;
 }
 
+// The option groups sit on the title row, after the page label: .opts has no box of its
+// own, so each group is an item of the header and only the groups that do not fit go to
+// the next row.
 .opts {
-  flex-basis: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 22px;
-  padding-top: 10px;
-  border-top: 1px solid #2b2d32;
+  display: contents;
+}
+
+.opts > .group {
+  order: 1;
+  margin-right: 8px;
 }
 
 .group {

@@ -40,7 +40,16 @@
     margin-left: 0;
   }
   .opts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    flex-basis: 100%;
+    padding-top: 10px;
+    border-top: 1px solid #2b2d32;
     gap: 8px 14px;
+  }
+  .opts > .group {
+    margin-right: 0;
   }
   .scroller {
     padding: 6px;

@@ -107,8 +107,7 @@ nothing on another site until you switch it on there.
 - **Sound** — the sound button in the video bar (beside fullscreen): click it for the volume slider (drag it down to 0 to
   mute; M mutes and unmutes; the expanded view is muted each time it opens), press it and move up or down to set the volume in one go, or use the
   mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
-  button mutes. Every page starts muted; the volume level is remembered. The icon is a
-  speaker in a circle: with a wave (on), with an x (muted), struck through (no audio).
+  button mutes. Every page starts muted; the volume level is remembered. The icon is a speaker: gold with waves (on), with a red x (muted), grey (no audio).
 - **Lightbox** — arrow keys or a sideways swipe to step through items, swipe up to go
   back to the grid. Above the post buttons is the media bar, the same bar in the same place
   for a picture and a video, with the navigation: double arrows go to
