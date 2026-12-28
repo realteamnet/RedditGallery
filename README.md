@@ -57,7 +57,9 @@ version. Install only one; if both are installed, only one runs on a page.
   you left off. The arrow next to it hides or shows the options; so does a double click
   on the bar. Hidden, the bar is a single line with the title, the sort and media-type
   menus, the item count and those two buttons.
-- The version is shown next to "Gallery" in the header and in the userscript menu.
+- The version is shown next to "Gallery" in the header and in the userscript menu. Click
+  it in the header to check for a newer version right away; a short message says what
+  was found.
 - The browser's Back button does not leave gallery view; exit the gallery first.
 - Gallery view is remembered per page: once opened, that page opens as a gallery from
   then on, until you exit it there. No page opens as a gallery unless you switched it on.
@@ -82,7 +84,9 @@ version. Install only one; if both are installed, only one runs on a page.
   post. On a video a quick flick steps and a slower slide scrubs through it. Double click
   or double tap a picture to zoom in on that spot, drag to pan, and triple click or click
   beside the picture to zoom back out. Also Ctrl+wheel / pinch to zoom (up to 10×), seek
-  bar, loop, fit/fill, fullscreen. On a tall screen the arrows move below a wide picture
+  bar, loop, fit/fill, fullscreen. Videos have the gallery's own controls in a bar under
+  the video (play / pause, time, seek bar, fullscreen), the same in every browser; a click
+  on the video or Space also plays and pauses. On a tall screen the arrows move below a wide picture
   instead of covering its sides.
 - Looks for a newer version at most every 15 minutes. When there is one, the Gallery
   button gets a red dot and jiggles a few times; point at it and choose **Update to …**

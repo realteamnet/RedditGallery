@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.9.0
+// @version      3.9.1
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it on (script menu); Reddit has full support (feeds, sorting, votes, comments).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js
@@ -322,11 +322,15 @@
     store.set('newVersion', v);                      // so the next page can offer it without asking the server
   }
 
+  // A check that was asked for (menu command, click on the version) says what it found.
   function checkUpdate(force) {
-    if (!UPDATE_URL || typeof GM_xmlhttpRequest !== 'function') return;
+    const tell = (msg) => { if (force) toast(msg); };
+    if (!UPDATE_URL || typeof GM_xmlhttpRequest !== 'function') { tell('This copy cannot check for updates'); return; }
     const now = Date.now();
     if (!force && now - store.get('lastCheck', 0) < CHECK_MS) return;
     store.set('lastCheck', now);
+    tell('Checking for a newer version…');
+    const failed = () => tell('Could not reach the update server');
     try {
       GM_xmlhttpRequest({
         method: 'GET',
@@ -335,10 +339,14 @@
         timeout: 8000,
         onload: (r) => {
           const v = metaKey(r.responseText, 'version');
-          if (v && newerThan(v, VERSION)) offerUpdate(v);
+          if (!v) failed();
+          else if (newerThan(v, VERSION)) { offerUpdate(v); tell(`Version ${v} is available: use the Update button`); }
+          else tell(`You have the latest version (${VERSION})`);
         },
+        onerror: failed,
+        ontimeout: failed,
       });
-    } catch { /* the server is not reachable from here */ }
+    } catch { failed(); }
   }
 
   // Which item the lightbox was showing on each page, so a reload picks it up again.
@@ -650,7 +658,22 @@ button.chip{font-weight:500}
 .vtrack{position:relative;width:6px;height:100%;border-radius:3px;background:rgba(255,255,255,.16)}
 .vfill{position:absolute;left:0;right:0;bottom:0;height:var(--vol,100%);border-radius:3px;background:var(--acc)}
 .vfill::after{content:"";position:absolute;left:50%;top:0;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.stage>video::-webkit-media-controls-mute-button,.stage>video::-webkit-media-controls-volume-slider,.stage>video::-webkit-media-controls-volume-control-container{display:none!important}
+.stage>video{cursor:pointer}
+#ver{cursor:pointer}
+#ver:hover{color:var(--acc)}
+.vc{display:flex;align-items:center;gap:8px;width:min(900px,calc(100% - 24px));box-sizing:border-box;margin:6px auto 8px;padding:4px 6px;border-radius:999px;background:rgba(28,29,33,.72);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .25s}
+.vc .tbi{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border-color:transparent;background:transparent;color:#f3f1ec}
+.vc .tbi:hover{background:rgba(255,255,255,.14)}
+.vc .tbi svg{width:18px;height:18px;fill:currentColor}
+.vt{flex:none;min-width:36px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.vseek{position:relative;flex:1;min-width:40px;height:26px;cursor:pointer;touch-action:none}
+.vseek::before,.vseek i{content:"";position:absolute;left:0;top:50%;height:5px;margin-top:-2.5px;border-radius:3px}
+.vseek::before{right:0;background:rgba(255,255,255,.16)}
+.vbuf{width:var(--buf,0%);background:rgba(255,255,255,.22)}
+.vpos{width:var(--pos,0%);background:var(--acc)}
+.vpos::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vc.wait .vseek::before{background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.38),rgba(255,255,255,.12)) 0 0/200% 100%;animation:wg-wait 1s linear infinite}
+@keyframes wg-wait{to{background-position:-200% 0}}
 .lb.under .nav{top:var(--navy)}
 .toolbar .lbclose{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:0 16px 0 13px;font-weight:600}
 .lbclose svg{width:15px;height:15px}
@@ -674,7 +697,7 @@ button.chip{font-weight:500}
 .nav.end,.nav.end:hover{opacity:.2;background:rgba(255,255,255,.06);cursor:default}
 .toolbar,.cap,.nav{transition:opacity .25s,background .15s}
 .lb.idle{cursor:none}
-.lb.idle .toolbar,.lb.idle .postbar,.lb.idle .cap,.lb.idle .nav{opacity:0;pointer-events:none}
+.lb.idle .toolbar,.lb.idle .postbar,.lb.idle .vc,.lb.idle .cap,.lb.idle .nav{opacity:0;pointer-events:none}
 .sep{width:1px;height:22px;align-self:center;background:var(--line)}
 .postbar{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:calc(100% - 24px);margin:6px auto 16px;padding:5px;border-radius:999px;background:rgba(28,29,33,.72);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .25s}
 .acts,.menu{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
@@ -740,7 +763,7 @@ button.chip{font-weight:500}
 .panel .buttons{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
 #reportSend{background:#d9634c;border-color:#d9634c;color:#fff;font-weight:600}
 .lb.idle .panel{opacity:0;pointer-events:none}
-.toast{position:absolute;left:50%;bottom:80px;transform:translate(-50%,6px);background:rgba(31,32,36,.96);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast{position:absolute;z-index:9;left:50%;bottom:80px;transform:translate(-50%,6px);background:rgba(31,32,36,.96);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:700px){
@@ -900,6 +923,13 @@ button.chip{font-weight:500}
     <button class="nav prev" title="Previous (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="c1" d="M9.5 5 16.5 12l-7 7"/><path class="c2" d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
     <div class="stage"></div>
     <button class="nav next" title="Next (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="c1" d="M9.5 5 16.5 12l-7 7"/><path class="c2" d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
+    <div class="vc vo">
+      <button id="vcPlay" class="tbi"></button>
+      <span id="vcNow" class="vt">0:00</span>
+      <div class="vseek" role="slider" aria-label="Position in the video"><i class="vbuf"></i><i class="vpos"></i></div>
+      <span id="vcDur" class="vt">0:00</span>
+      <button id="vcFull" class="tbi" title="Fullscreen (F)"></button>
+    </div>
     <div class="postbar rd"><span class="acts"></span><span class="menu"></span></div>
     <aside class="cmts rd" id="cmts" hidden>
       <div class="cmh">
@@ -913,8 +943,8 @@ button.chip{font-weight:500}
       </div>
       <div class="cml" id="cmList"></div>
     </aside>
-    <div class="toast"></div>
   </div>
+  <div class="toast"></div>
 </div>`);
   // A plain <style> works in every userscript manager. A strict Content-Security-Policy
   // drops it; a constructed sheet is not subject to the policy, but is unreliable from a
@@ -1156,10 +1186,10 @@ button.chip{font-weight:500}
     v.addEventListener('timeupdate', on);
   }
 
-  function makeVideo(item, { controls = false, small = false } = {}) {
+  function makeVideo(item, { small = false } = {}) {
     const v = document.createElement('video');
     const src = (small && item.tile) || item.src;
-    Object.assign(v, { src, loop: true, controls, playsInline: true, autoplay: true, muted: cfg.muted, volume: cfg.volume });
+    Object.assign(v, { src, loop: true, playsInline: true, autoplay: true, muted: cfg.muted, volume: cfg.volume });
     v._item = item;
     v._small = small;
     if (src !== item.src) v.addEventListener('error', () => { v.src = item.src; v.play().catch(() => {}); }, { once: true });
@@ -1682,8 +1712,7 @@ button.chip{font-weight:500}
     renderMute();
     applyMute();
   }
-  // Sound state coming from outside the gallery's own buttons: the browser's video controls,
-  // or the site's own players (site.sound).
+  // Sound state coming from outside the gallery's own buttons: the site's own players (site.sound).
   function adoptSound(muted, volume) {
     volume = clamp(Number(volume) || 0, 0, 1);
     if (muted === cfg.muted && Math.abs(volume - cfg.volume) < 0.005) return;
@@ -2024,12 +2053,10 @@ button.chip{font-weight:500}
     clearStage();
     let m;
     if (item.type === 'video') {
-      m = makeVideo(item, { controls: true });
-      // The browser's own controls (where they cannot be hidden) change the same setting.
-      m.addEventListener('volumechange', () => {
-        if (m._refused) { if (m.muted) return; m._refused = false; }
-        if (live.has(m)) adoptSound(m.muted, m.volume);
-      });
+      m = makeVideo(item);
+      for (const ev of ['play', 'playing', 'pause', 'ended', 'seeked', 'timeupdate', 'durationchange', 'loadedmetadata', 'progress']) m.addEventListener(ev, vcLoop);
+      m.addEventListener('waiting', () => { if (m === lbVideo()) vc.classList.add('wait'); });
+      for (const ev of ['playing', 'canplay', 'seeked', 'error']) m.addEventListener(ev, () => { if (m === lbVideo()) vc.classList.remove('wait'); });
       m.loop = cfg.loop;
       m.defaultPlaybackRate = m.playbackRate = cfg.speed;
     } else {
@@ -2052,7 +2079,8 @@ button.chip{font-weight:500}
         stage.classList.remove('sliding');
       }, { once: true });
     }
-    if (item.type === 'video') startVideo(m);
+    vc.classList.remove('wait');
+    if (item.type === 'video') { startVideo(m); vcLoop(); }
     // The grid may only have had a still or a short clip of this item.
     site.full?.(item)?.then((changed) => { if (changed && S.slides[lbIdx]?.item === item) showSlide(lbIdx); });
     lb.querySelectorAll('.vo').forEach((n) => { n.hidden = item.type !== 'video'; });   // video-only controls
@@ -2111,7 +2139,7 @@ button.chip{font-weight:500}
     const r = m && (t === m || t === stage) ? m.getBoundingClientRect() : null;
     const onMedia = !!r && (t === m || (r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom));
     if (onMedia) {
-      if (m.tagName !== 'IMG') return;
+      if (m.tagName !== 'IMG') { if (t === m) togglePlay(); return; }
       taps = e.timeStamp - tapAt < 400 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30 ? taps + 1 : 1;
       tapAt = e.timeStamp; tapX = e.clientX; tapY = e.clientY;
       if (taps === 2 && zoom === 1) zoomAt(DOUBLE_ZOOM, e.clientX, e.clientY);
@@ -2207,7 +2235,7 @@ button.chip{font-weight:500}
     clearTimeout(idleTimer);
     if (!inFs() || !lb.classList.contains('open')) return;
     idleTimer = setTimeout(() => {
-      if (tb.matches(':hover') || !reportBox.hidden) return;
+      if (tb.matches(':hover') || vc.matches(':hover') || !reportBox.hidden) return;
       lb.classList.add('idle');
     }, 2500);
   }
@@ -2245,6 +2273,71 @@ button.chip{font-weight:500}
     zoom = z;
     drawZoom();
   }
+
+  /* ---- the lightbox video's controls ----
+   * The browser's own controls are off: their layout differs per browser and cannot be
+   * changed. The bar sits under the stage, so it never covers the video. */
+  const vc = $('.vc'), vseek = $('.vseek');
+  const VC_ICON = {
+    play: SVG('<path d="M7.5 4.5v15l12-7.5z"/>'),
+    pause: SVG('<path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/>'),
+    full: SVG(`<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" ${LINE}/>`),
+  };
+  setHTML($('#vcFull'), VC_ICON.full);
+  const lbVideo = () => { const m = media(); return m && m.tagName === 'VIDEO' ? m : null; };
+  const clock = (t) => {
+    t = Math.max(0, Math.floor(t || 0));
+    const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(t % 60).padStart(2, '0');
+  };
+  const say = (n, text) => { if (n.textContent !== text) n.textContent = text; };
+  let vcRaf = 0, vcShown = null, vcDrag = false;
+  function renderVc() {
+    const v = lbVideo();
+    if (!v) return;
+    const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+    const paused = v.paused || v.ended;
+    if (vcShown !== paused) {
+      vcShown = paused;
+      setHTML($('#vcPlay'), paused ? VC_ICON.play : VC_ICON.pause);
+      $('#vcPlay').title = (paused ? 'Play' : 'Pause') + ' (Space, or click the video)';
+    }
+    let buf = 0;
+    try { for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= v.currentTime + 0.5) buf = Math.max(buf, v.buffered.end(i)); } catch { /* not readable yet */ }
+    vseek.style.setProperty('--pos', (d ? Math.min(100, v.currentTime / d * 100) : 0) + '%');
+    vseek.style.setProperty('--buf', (d ? Math.min(100, buf / d * 100) : 0) + '%');
+    say($('#vcNow'), clock(v.currentTime));
+    say($('#vcDur'), clock(d));
+  }
+  // Media events come a few times a second at best; while it plays the bar follows every frame.
+  function vcLoop() {
+    cancelAnimationFrame(vcRaf);
+    const v = lbVideo();
+    renderVc();
+    if (v && !v.paused && lb.classList.contains('open') && !document.hidden) vcRaf = requestAnimationFrame(vcLoop);
+  }
+  function togglePlay() {
+    const v = lbVideo();
+    if (!v) return;
+    if (v.paused || v.ended) startVideo(v); else v.pause();
+  }
+  $('#vcPlay').onclick = togglePlay;
+  $('#vcFull').onclick = toggleFullscreen;
+  const seekAt = (e) => {
+    const v = lbVideo();
+    if (!v || !(v.duration > 0) || !Number.isFinite(v.duration)) return;
+    const r = vseek.getBoundingClientRect();
+    try { v.currentTime = clamp((e.clientX - r.left) / (r.width || 1), 0, 1) * Math.max(0, v.duration - 0.05); } catch { /* not seekable yet */ }
+    renderVc();
+  };
+  vseek.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    vcDrag = true;
+    try { vseek.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+    seekAt(e);
+  });
+  vseek.addEventListener('pointermove', (e) => { if (vcDrag) seekAt(e); });
+  for (const ev of ['pointerup', 'pointercancel']) vseek.addEventListener(ev, () => { vcDrag = false; });
 
   lb.addEventListener('wheel', (e) => {
     const t = e.composedPath()[0];
@@ -2300,16 +2393,14 @@ button.chip{font-weight:500}
   let touch = null;
   lb.addEventListener('touchstart', (e) => {
     const t = e.composedPath()[0];
-    if (e.touches.length > 1 || cmtBox.contains(t) || reportBox.contains(t)) { touch = null; return; }   // a pinch, or a panel that scrolls itself
+    // a pinch, a panel that scrolls itself, or a control bar (its sliders are dragged, not swiped)
+    if (e.touches.length > 1 || cmtBox.contains(t) || reportBox.contains(t) || vc.contains(t) || tb.contains(t)) { touch = null; return; }
     // A picture taller than the screen scrolls to its end before a swipe up closes it.
     const atEnd = stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 1;
     const { clientX: x, clientY: y } = e.touches[0];
     touch = { x, y, atEnd, at: e.timeStamp, video: null };
     const m = media();
-    if (m && m.tagName === 'VIDEO' && m.duration > 0 && Number.isFinite(m.duration)) {
-      const r = m.getBoundingClientRect();
-      if (!(t === m && y > r.bottom - 56)) touch.video = m;   // the strip along the bottom is the player's own seek bar
-    }
+    if (m && m.tagName === 'VIDEO' && m.duration > 0 && Number.isFinite(m.duration)) touch.video = m;
   }, { passive: true });
   lb.addEventListener('touchmove', (e) => {
     const v = touch && touch.video;
@@ -2436,6 +2527,7 @@ button.chip{font-weight:500}
     else if (lbOpen && e.key === 'ArrowLeft') showSlide(lbIdx - 1);
     else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'f' || e.key === 'F')) toggleFullscreen();
     else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'm' || e.key === 'M')) lbMute();
+    else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === ' ' && lbVideo()) togglePlay();
     else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) toggleFill();
     else handled = false;
     if (handled) { e.preventDefault(); e.stopPropagation(); }
@@ -3167,6 +3259,8 @@ button.chip{font-weight:500}
   restartGalleryTimer();
   $('#update').onclick = openUpdate;
   $('#ver').textContent = 'v' + VERSION;
+  $('#ver').title = 'Check for a newer version now';
+  $('#ver').onclick = () => checkUpdate(true);
   $('.brand').title = ABOUT;
   if (newerThan(store.get('newVersion', ''), VERSION)) offerUpdate(store.get('newVersion', ''));
   checkUpdate();                                     // at most one request per 15 minutes
