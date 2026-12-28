@@ -8,7 +8,8 @@ export const cfg = {
   speed: store.get('speed', 1),                  // lightbox video playback speed
   loop: store.get('loop', true),                 // lightbox video looping
   caption: store.get('caption', true),           // lightbox caption visible
-  wide: store.get('wide', true),                 // let landscape items span several columns
+  wide: true,                              // landscape items span two columns. Always on while its toggle (#wide) is
+                                           // hidden; to bring the choice back: store.get('wide', true)
   previews: true,                          // include link posts that only have a preview image. Always on while its
                                            // toggle (#prev) is hidden; to bring the choice back: store.get('previews', true)
   muted: store.get('muted', true),               // global mute for every video

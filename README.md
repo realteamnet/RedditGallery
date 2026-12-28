@@ -97,8 +97,8 @@ nothing on another site until you switch it on there.
 
 ## Features
 
-- **Masonry grid** — wide pictures span two or three columns; new pages append
-  without reshuffling what is on screen. Pick the column count (on auto it is 1, 2 or an odd number) and widen landscape items (a widened item takes half the width at most).
+- **Masonry grid** — wide pictures span two columns; new pages append
+  without reshuffling what is on screen. Pick the column count (on auto it is 1, 2 or an odd number); landscape items take two columns where there are four or more.
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
 - **Playback** — global mute, autoplay all, gallery autoplay with an interval, and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
