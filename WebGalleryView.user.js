@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.8.0
+// @version      3.9.0
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it on (script menu); Reddit has full support (feeds, sorting, votes, comments).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js
@@ -50,6 +50,7 @@
     barUp: store.get('barUp', false),              // header collapsed to a single line
     autoScroll: store.get('autoScroll', false),    // creep down the grid on its own
     scrollSpeed: store.get('scrollSpeed', 60),     // pixels per second
+    volume: store.get('volume', 1),                // 0-1, every video; the mute switch is separate
     feeds: store.get('feeds', {}),           // { name: "r/pics+aww" | "user/me/m/myfeed" }
     cmtSort: store.get('cmtSort', 'confidence'),   // comment order in the comments panel ("confidence" = best)
   };
@@ -614,7 +615,7 @@ button.chip{font-weight:500}
 .amb{position:absolute;z-index:-1;inset:-12%;background:var(--amb,none) center/cover no-repeat;filter:blur(70px) saturate(1.6) brightness(.38);pointer-events:none}
 .amb::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(8,8,10,.55))}
 .lb.open{display:flex}
-.stage{position:relative;flex:1;min-height:0;display:flex;padding:8px 84px;overflow:auto}
+.stage{position:relative;flex:1;min-height:0;display:flex;padding:8px 84px;overflow:auto;touch-action:manipulation}
 .stage>img,.stage>video{margin:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 24px 70px rgba(0,0,0,.55);transform-origin:0 0}
 .stage.fit-width>img,.stage.fit-width>video{width:100%;height:auto;max-height:none}
 .stage.fit-actual>img,.stage.fit-actual>video{max-width:none;max-height:none}
@@ -643,6 +644,14 @@ button.chip{font-weight:500}
 .toolbar .tbi.on{color:var(--acc);background:rgba(233,180,76,.14);border-color:rgba(233,180,76,.35);font-weight:400}
 .toolbar .tbi.on:hover{background:rgba(233,180,76,.22)}
 .toolbar .tbi.none,.toolbar .tbi.none:hover{opacity:.35;cursor:not-allowed;background-color:rgba(255,255,255,.04);color:#cfccc6}
+.volw{position:relative;display:inline-flex}
+#tbMute{touch-action:none}
+.volpop{position:absolute;z-index:6;top:calc(100% + 8px);left:50%;translate:-50% 0;width:38px;height:138px;padding:14px 0;box-sizing:border-box;display:flex;justify-content:center;border-radius:999px;background:rgba(28,29,33,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.5);touch-action:none;cursor:ns-resize}
+.vtrack{position:relative;width:6px;height:100%;border-radius:3px;background:rgba(255,255,255,.16)}
+.vfill{position:absolute;left:0;right:0;bottom:0;height:var(--vol,100%);border-radius:3px;background:var(--acc)}
+.vfill::after{content:"";position:absolute;left:50%;top:0;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.stage>video::-webkit-media-controls-mute-button,.stage>video::-webkit-media-controls-volume-slider,.stage>video::-webkit-media-controls-volume-control-container{display:none!important}
+.lb.under .nav{top:var(--navy)}
 .toolbar .lbclose{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:0 16px 0 13px;font-weight:600}
 .lbclose svg{width:15px;height:15px}
 .cap{flex:1 1 260px;min-width:0;text-align:left;font-size:12.5px;color:var(--mute);overflow:hidden}
@@ -862,7 +871,7 @@ button.chip{font-weight:500}
     <div class="toolbar">
       <div class="cap"></div>
       <div class="group vo">
-        <button id="tbMute" class="tbi" title="Mute or unmute (M)"></button>
+        <span class="volw"><button id="tbMute" class="tbi" title="Mute or unmute (M)"></button><div class="volpop" hidden><div class="vtrack"><div class="vfill"></div></div></div></span>
         <select id="tbSpeed" title="Video playback speed">
           <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option>
           <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
@@ -1150,7 +1159,7 @@ button.chip{font-weight:500}
   function makeVideo(item, { controls = false, small = false } = {}) {
     const v = document.createElement('video');
     const src = (small && item.tile) || item.src;
-    Object.assign(v, { src, loop: true, controls, playsInline: true, autoplay: true, muted: cfg.muted });
+    Object.assign(v, { src, loop: true, controls, playsInline: true, autoplay: true, muted: cfg.muted, volume: cfg.volume });
     v._item = item;
     v._small = small;
     if (src !== item.src) v.addEventListener('error', () => { v.src = item.src; v.play().catch(() => {}); }, { once: true });
@@ -1195,8 +1204,9 @@ button.chip{font-weight:500}
   }
 
   function startVideo(v) {
-    v.play().catch(() => {
-      if (!live.has(v)) return;                       // was removed while starting
+    v.play().catch((e) => {
+      if (!live.has(v) || (e && e.name !== 'NotAllowedError')) return;   // removed while starting, or the file failed: not a sound matter
+      v._refused = true;                              // not the user's doing: must not become the setting
       v.muted = true;                                 // browser refused unmuted autoplay
       v.play().catch(() => {});
     });
@@ -1213,7 +1223,9 @@ button.chip{font-weight:500}
   }
 
   const applyMute = () => live.forEach((v) => {
+    v._refused = false;
     v.muted = cfg.muted;
+    v.volume = cfg.volume;
     if (!cfg.muted && v._item?.redgifs) upgradeRedgifs(v);   // a muted tile kept Reddit's silent preview
   });
 
@@ -1227,6 +1239,7 @@ button.chip{font-weight:500}
     for (const en of entries) {
       const t = en.target;
       t._vis = en.isIntersecting;
+      if (!en.isIntersecting && t === heldTile) holdTile(null);
       if (!t._vid) continue;
       clearTimeout(t._due);
       if (!en.isIntersecting) { t._hover = false; t._stop(); }
@@ -1258,6 +1271,16 @@ button.chip{font-weight:500}
     else syncAutoplay();
   });
 
+  // Stepping a multi-image tile by hand stops its own slideshow, so the picture you chose
+  // stays. It runs again once the tile leaves the screen or another item gets the attention
+  // (pointer over another tile, another tile stepped, another item opened).
+  let heldTile = null;
+  function holdTile(t) {
+    if (heldTile && heldTile !== t) heldTile._held = false;
+    heldTile = t;
+    if (t) t._held = true;
+  }
+
   function restartGalleryTimer() {
     clearInterval(galleryTimer);
     galleryTimer = null;
@@ -1266,7 +1289,7 @@ button.chip{font-weight:500}
       if (!app.classList.contains('open') || lb.classList.contains('open')) return;
       for (const t of S.tiles) {
         const n = t.el;
-        if (n._gallery && n._vis && !n._hover) n._step(1);   // wraps from last back to first
+        if (n._gallery && n._vis && !n._hover && !n._held) n._step(1);   // wraps from last back to first
       }
     }, cfg.galleryMs);
   }
@@ -1329,7 +1352,7 @@ button.chip{font-weight:500}
         setHTML(b, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16.5 12l-7 7"/></svg>');
         b.setAttribute('role', 'button');
         b.setAttribute('aria-label', text);
-        b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); a._step(d); });
+        b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); holdTile(a); a._step(d); });
         a.append(b);
       }
     }
@@ -1387,7 +1410,7 @@ button.chip{font-weight:500}
     }
 
     // Not for touch: a tap would start a video only for the lightbox it opens to stop it again.
-    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; a._hover = true; if (a._vid) { a._play(); a._track(); } });
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; if (heldTile !== a) holdTile(null); a._hover = true; if (a._vid) { a._play(); a._track(); } });
     a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; a._hover = false; if (a._vid && !canAutoplay(a)) a._stop(); });
     a.addEventListener('click', (e) => {
       if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; // let modified clicks open the post
@@ -1614,6 +1637,7 @@ button.chip{font-weight:500}
     loop: SVG(`<path d="M4 12a6 6 0 016-6h7M20 12a6 6 0 01-6 6H7" ${LINE}/><path d="M15 3l3 3-3 3M9 21l-3-3 3-3" ${LINE}/>`),
   };
 
+  const volPop = $('.volpop'), tbMute = $('#tbMute');
   function renderMute() {
     for (const id of ['#mute', '#tbMute']) {      // header button and lightbox toolbar button
       const b = $(id);
@@ -1621,7 +1645,8 @@ button.chip{font-weight:500}
       if (id === '#mute') b.textContent = cfg.muted ? 'Muted' : 'Sound on';
       else {
         setHTML(b, cfg.muted || none ? TB_ICON.muted : TB_ICON.sound);
-        b.title = none ? 'This video has no sound' : (cfg.muted ? 'Unmute' : 'Mute') + ' (M)';
+        b.title = none ? 'This video has no sound' : (cfg.muted ? 'Unmute' : 'Mute') + ' (M). Hold and drag up or down for the volume.';
+        volPop.style.setProperty('--vol', (cfg.muted ? 0 : cfg.volume) * 100 + '%');
       }
       b.classList.toggle('on', !cfg.muted && !none);
       b.classList.toggle('none', none);
@@ -1640,12 +1665,95 @@ button.chip{font-weight:500}
   }
   function toggleMute() {
     cfg.muted = !cfg.muted;
+    if (!cfg.muted && !cfg.volume) cfg.volume = 1;
     store.set('muted', cfg.muted);
     renderMute();
     applyMute();
   }
   $('#mute').onclick = toggleMute;
-  $('#tbMute').onclick = lbMute;
+
+  // Volume. One value for every video; 0 is the same as muted. Stored when a gesture ends,
+  // not on every step of a drag.
+  const saveSound = () => { store.set('muted', cfg.muted); store.set('volume', cfg.volume); };
+  function setVolume(x) {
+    const v = Math.round(clamp(x, 0, 1) * 100) / 100;
+    if (v > 0) cfg.volume = v;                       // muting by dragging to the bottom keeps the last level
+    cfg.muted = v === 0;
+    renderMute();
+    applyMute();
+  }
+  // Sound state coming from outside the gallery's own buttons: the browser's video controls,
+  // or the site's own players (site.sound).
+  function adoptSound(muted, volume) {
+    volume = clamp(Number(volume) || 0, 0, 1);
+    if (muted === cfg.muted && Math.abs(volume - cfg.volume) < 0.005) return;
+    cfg.muted = !!muted;
+    if (volume > 0) cfg.volume = volume;
+    saveSound();
+    renderMute();
+    applyMute();
+  }
+  const showVol = (on) => { volPop.hidden = !on; };
+  // The lightbox sound button. Mouse: a click mutes / unmutes; holding it (or dragging off it)
+  // opens the slider, and moving up or down while held sets the volume. Touch: a tap opens
+  // the slider, a tap on the button while it is open mutes / unmutes.
+  let volHold = null, volSkip = false, volTouch = false;
+  tbMute.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    volTouch = e.pointerType !== 'mouse';
+    if (noSound()) return;
+    volHold = { y: e.clientY, v: cfg.muted ? 0 : cfg.volume, open: false };
+    volHold.timer = setTimeout(() => { if (volHold) { volHold.open = true; showVol(true); } }, 350);
+    try { tbMute.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+  });
+  tbMute.addEventListener('pointermove', (e) => {
+    if (!volHold) return;
+    const dy = volHold.y - e.clientY;
+    if (!volHold.open && Math.abs(dy) > 8) { clearTimeout(volHold.timer); volHold.open = true; showVol(true); }
+    if (volHold.open) setVolume(volHold.v + dy / 110);        // the track is 110px high
+  });
+  const volDrop = () => {
+    if (!volHold) return;
+    clearTimeout(volHold.timer);
+    const held = volHold.open;
+    volHold = null;
+    if (!held) return;
+    saveSound();
+    if (!volTouch) showVol(false);
+    volSkip = true;                                   // the click that ends a hold changes nothing
+    setTimeout(() => { volSkip = false; }, 0);
+  };
+  tbMute.addEventListener('pointerup', volDrop);
+  tbMute.addEventListener('pointercancel', volDrop);
+  tbMute.onclick = () => {
+    if (volSkip) { volSkip = false; return; }
+    if (volTouch && volPop.hidden && !noSound()) showVol(true);
+    else lbMute();
+  };
+  tbMute.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    e.stopPropagation();                              // not a step to the next item
+    if (noSound()) return;
+    setVolume((cfg.muted ? 0 : cfg.volume) - Math.sign(e.deltaY) * 0.05);
+    saveSound();
+  }, { passive: false });
+  // The open slider itself: press or drag on it.
+  const volAt = (e) => { const r = $('.vtrack').getBoundingClientRect(); setVolume((r.bottom - e.clientY) / (r.height || 1)); };
+  let volDrag = false;
+  volPop.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    volDrag = true;
+    try { volPop.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+    volAt(e);
+  });
+  volPop.addEventListener('pointermove', (e) => { if (volDrag) volAt(e); });
+  const volEnd = () => { if (volDrag) { volDrag = false; saveSound(); } };
+  volPop.addEventListener('pointerup', volEnd);
+  volPop.addEventListener('pointercancel', volEnd);
+  volPop.addEventListener('click', (e) => e.stopPropagation());
+  root.addEventListener('pointerdown', (e) => {
+    if (!volPop.hidden && !e.composedPath().includes(volPop.parentNode)) showVol(false);
+  }, true);
 
   $('#autoall').checked = cfg.autoplayAll;
   $('#autoall').onchange = (e) => {
@@ -1812,14 +1920,36 @@ button.chip{font-weight:500}
   /* ------------------------------------------------------------------ *
    *  Lightbox
    * ------------------------------------------------------------------ */
+  // The arrows sit over the sides of the stage. Where the media reaches under them and
+  // there is free room below it (a landscape picture on a portrait screen), they go under
+  // the media instead. Offsets, not client rectangles: those move with the slide animation
+  // and the zoom.
+  function placeNav() {
+    const m = media(), p = $('.prev'), n = $('.next');
+    let under = false;
+    if (m && m.offsetWidth && !stage.classList.contains('zoomed')) {
+      const left = stage.offsetLeft + m.offsetLeft, right = left + m.offsetWidth;
+      const bottom = stage.offsetTop + m.offsetTop + m.offsetHeight;
+      const covered = left < p.offsetLeft + p.offsetWidth + 4 || right > n.offsetLeft - 4;
+      const room = stage.offsetTop + stage.offsetHeight - bottom;
+      under = covered && room >= n.offsetHeight + 36;   // the button, its "2 / 5" label and some air
+      if (under) lb.style.setProperty('--navy', bottom + 10 + n.offsetHeight / 2 + 'px');
+    } else if (m && stage.classList.contains('zoomed')) return;   // leave them where they are
+    lb.classList.toggle('under', under);
+  }
+  const navWatch = new ResizeObserver(placeNav);
+
   function clearStage() {
     stage.querySelectorAll('video').forEach(killVideo);   // also stops companion audio
+    navWatch.disconnect();
+    navWatch.observe(stage);
     stage.replaceChildren();
     stage.classList.remove('sliding');                 // its animation was cut short
     resetZoom();
   }
 
   function openLb(i) {
+    if (S.slides[i]?.tile !== heldTile) holdTile(null);
     lb.classList.add('open');
     for (const t of S.tiles) t.el._stop?.();     // nothing keeps playing behind the preview
     showSlide(i);
@@ -1829,6 +1959,7 @@ button.chip{font-weight:500}
     if (!lb.classList.contains('open')) return;
     tabFocus.del(pageKey());
     lb.classList.remove('open', 'idle');
+    showVol(false);
     hidePanels();
     closeComments();
     if (inFs()) { try { exitFs()?.catch?.(() => {}); } catch { /* ignore */ } }
@@ -1894,6 +2025,11 @@ button.chip{font-weight:500}
     let m;
     if (item.type === 'video') {
       m = makeVideo(item, { controls: true });
+      // The browser's own controls (where they cannot be hidden) change the same setting.
+      m.addEventListener('volumechange', () => {
+        if (m._refused) { if (m.muted) return; m._refused = false; }
+        if (live.has(m)) adoptSound(m.muted, m.volume);
+      });
       m.loop = cfg.loop;
       m.defaultPlaybackRate = m.playbackRate = cfg.speed;
     } else {
@@ -1904,6 +2040,7 @@ button.chip{font-weight:500}
       m.src = item.src;
     }
     stage.append(m);
+    navWatch.observe(m);                              // its size is only known once it has loaded
     stage.scrollTop = 0;
     stage.scrollLeft = 0;
     if (slide) {
@@ -1920,7 +2057,9 @@ button.chip{font-weight:500}
     site.full?.(item)?.then((changed) => { if (changed && S.slides[lbIdx]?.item === item) showSlide(lbIdx); });
     lb.querySelectorAll('.vo').forEach((n) => { n.hidden = item.type !== 'video'; });   // video-only controls
     renderMute();                                     // greyed out when this video is known to be silent
+    if (noSound()) showVol(false);
     renderNav();
+    placeNav();
     const amb = item.type === 'image' ? item.thumb || item.src : item.thumb;
     lb.style.setProperty('--amb', amb ? `url("${amb.replace(/["\\\n]/g, encodeURIComponent)}")` : 'none');
 
@@ -1961,9 +2100,27 @@ button.chip{font-weight:500}
   // Clicking any empty space around the media goes back to the grid: the area the media
   // sits in, and the gaps beside the post buttons underneath it.
   const backdrop = (t) => t === stage || t === lb;   // the blurred .amb layer takes no clicks, so it counts as lb
+  // On a picture: a double click / double tap zooms in on that spot (dragging then pans), a
+  // third one, or a click beside the picture, goes back to the whole picture. Taps are
+  // counted here because not every browser counts them for touch. While zoomed the stage
+  // holds the pointer, so the click is reported on the stage: go by where it landed.
+  let taps = 0, tapAt = 0, tapX = 0, tapY = 0;
   lb.addEventListener('click', (e) => {
     if (panned) { panned = false; return; }            // the end of a drag, not a click
-    if (!backdrop(e.composedPath()[0])) return;
+    const t = e.composedPath()[0], m = media();
+    const r = m && (t === m || t === stage) ? m.getBoundingClientRect() : null;
+    const onMedia = !!r && (t === m || (r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom));
+    if (onMedia) {
+      if (m.tagName !== 'IMG') return;
+      taps = e.timeStamp - tapAt < 400 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30 ? taps + 1 : 1;
+      tapAt = e.timeStamp; tapX = e.clientX; tapY = e.clientY;
+      if (taps === 2 && zoom === 1) zoomAt(DOUBLE_ZOOM, e.clientX, e.clientY);
+      else if (taps >= 3) { taps = 0; resetZoom(); }
+      return;
+    }
+    taps = 0;
+    if (!backdrop(t)) return;
+    if (zoom !== 1) { resetZoom(); return; }           // out of the zoom first, not out of the lightbox
     if (reportBox.hidden) closeLb(); else hidePanels();
   });
   lb.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });      // no autoscroll cursor
@@ -2003,6 +2160,7 @@ button.chip{font-weight:500}
     stage.scrollTop = 0;
     stage.scrollLeft = 0;
     resetZoom();
+    placeNav();
   }
 
   function renderToolbar() {
@@ -2058,6 +2216,7 @@ button.chip{font-weight:500}
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { fsChanged(); wake(); }));
 
   /* ---- wheel steps through items; Ctrl+wheel zooms around the pointer, drag pans ---- */
+  const DOUBLE_ZOOM = 2.5;
   let zoom = 1, panX = 0, panY = 0, drag = null, panned = false;
   let wheelSum = 0, wheelAt = 0, stepAt = 0;
   const media = () => stage.querySelector('img:not(.ghost),video:not(.ghost)');
@@ -2186,7 +2345,20 @@ button.chip{font-weight:500}
     else { if (site.hidePage) document.body.style.display = ''; scrollTo(0, pageScroll); }
   }
 
+  // The site's own players may hold a mute / volume setting (Reddit carries one from video
+  // to video). It is taken over when it has changed since the gallery last looked, so the
+  // later of the two choices, the site's or the gallery's, is the one in force.
+  function siteSound() {
+    const now = site.sound?.();
+    if (!now) return;
+    const seen = store.get('siteSound', null);
+    if (seen && seen.muted === now.muted && Math.abs(seen.volume - now.volume) < 0.005) return;
+    store.set('siteSound', now);
+    adoptSound(now.muted, now.volume);
+  }
+
   function openGallery(force) {
+    siteSound();
     app.classList.add('open');
     syncFab();
     checkUpdate();
@@ -2774,6 +2946,22 @@ button.chip{font-weight:500}
     syncActions(post);
   };
 
+  // Reddit's players live in (open) shadow roots. The one that is playing, or has played,
+  // tells the current setting best; players that never started are muted for autoplay.
+  function redditSound() {
+    const vids = [];
+    const walk = (r, depth) => {
+      for (const n of r.querySelectorAll('*')) {
+        if (n.id === 'wg-host') continue;
+        if (n.tagName === 'VIDEO') vids.push(n);
+        else if (n.shadowRoot && depth < 5) walk(n.shadowRoot, depth + 1);
+      }
+    };
+    try { walk(document, 0); } catch { return null; }
+    const v = vids.find((x) => !x.paused) || vids.find((x) => x.currentTime > 0) || vids[0];
+    return v ? { muted: !!v.muted, volume: Math.round(v.volume * 100) / 100 } : null;
+  }
+
   SITES.reddit = {
     cls: 'reddit',
     referrer: 'no-referrer',
@@ -2786,6 +2974,7 @@ button.chip{font-weight:500}
       return true;
     },
     fabHidden: () => false,
+    sound: redditSound,
     button: syncFab,
     start: syncFab,
   };

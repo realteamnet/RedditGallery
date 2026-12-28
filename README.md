@@ -69,11 +69,21 @@ version. Install only one; if both are installed, only one runs on a page.
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
 - **Playback** — global mute, autoplay all, gallery autoplay with an interval, and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
+  Stepping a multi-image tile with its own arrows stops that tile's slideshow; it runs
+  again once the tile leaves the screen or you move on to another item.
+- **Sound** — the sound button in the expanded view: click to mute or unmute, hold it and
+  move up or down for the volume (a vertical slider opens while you hold), or use the
+  mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
+  button mutes. On Reddit the gallery starts from the mute and volume setting of Reddit's
+  own video players whenever that setting has changed.
 - **Lightbox** — wheel, arrow keys or a sideways swipe to step through items, swipe up
   to go back to the grid. The arrows show what a step does: a gold single arrow with a
   position ("2 / 5") stays inside the post's own pictures, a double arrow moves to another
-  post. On a video a quick flick steps and a slower slide scrubs through it. Also Ctrl+wheel / pinch to zoom (up to 10×) and drag to pan, seek
-  bar, loop, fit/fill, fullscreen.
+  post. On a video a quick flick steps and a slower slide scrubs through it. Double click
+  or double tap a picture to zoom in on that spot, drag to pan, and triple click or click
+  beside the picture to zoom back out. Also Ctrl+wheel / pinch to zoom (up to 10×), seek
+  bar, loop, fit/fill, fullscreen. On a tall screen the arrows move below a wide picture
+  instead of covering its sides.
 - Looks for a newer version at most every 15 minutes. When there is one, the Gallery
   button gets a red dot and jiggles a few times; point at it and choose **Update to …**
   (there is an Update button in the gallery header too). The update opens in a new tab,
