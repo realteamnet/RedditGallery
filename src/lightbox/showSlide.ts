@@ -5,6 +5,7 @@ import { noSound } from '../header/sound/noSound';
 import { renderMute } from '../header/sound/renderMute';
 import { showVol } from '../header/sound/showVol';
 import { clearStage } from './clearStage';
+import { holdSize } from './holdSize';
 import { placeNav } from './placeNav';
 import { renderNav } from './renderNav';
 import { slideOut } from './slideOut';
@@ -107,6 +108,7 @@ export function showSlide(i, slide = 0) {
   }
   dom.cap.append(title, row);
   renderActions();
+  holdSize(m, item);                                // last: the caption and the bars above decide how high the stage is
 
   for (const j of [i + 1, i - 1]) {
     const sl = S.slides[j];

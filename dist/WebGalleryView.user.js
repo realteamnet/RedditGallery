@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://github.com/realteamnet/RedditGallery
-// @version      0.1.5
+// @version      0.1.6
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it for, with full support for Reddit (posts, votes, comments, saved feeds).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js
@@ -1422,6 +1422,24 @@
     else toggleMute();
   }
 
+  // src/lightbox/holdSize.ts
+  function holdSize(m, item) {
+    if (!(item.w > 0 && item.h > 0)) return;
+    const cs = getComputedStyle(dom.stage);
+    const w = dom.stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const h = dom.stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (cfg.fit !== "width" && w > 0 && h > 0) m.style.width = Math.round(item.w * Math.min(1, w / item.w, h / item.h)) + "px";
+    m.style.aspectRatio = `${item.w} / ${item.h}`;
+    if (item.thumb) m.style.background = `url("${item.thumb.replace(/["\\\n]/g, encodeURIComponent)}") center / contain no-repeat`;
+    const done = () => {
+      m.style.width = "";
+      m.style.aspectRatio = "";
+      m.style.background = "";
+    };
+    m.addEventListener(m.tagName === "VIDEO" ? "loadedmetadata" : "load", done, { once: true });
+    m.addEventListener("error", done, { once: true });
+  }
+
   // src/lightbox/placeVc.ts
   function placeVc() {
     st.seekW = 0;
@@ -2156,6 +2174,7 @@
     }
     dom.cap.append(title, row);
     renderActions();
+    holdSize(m, item);
     for (const j of [i + 1, i - 1]) {
       const sl = S.slides[j];
       if (sl && sl.item.type === "image") {
