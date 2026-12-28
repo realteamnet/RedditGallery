@@ -61,9 +61,11 @@ version. Install only one; if both are installed, only one runs on a page.
 - The title bar shows which page the gallery is for, kept short: `r/pics`,
   `u/name/m/feed`, "front page", or on other sites the domain and the last part of the
   address. Hover it for the full address.
-- Links inside the gallery (r/…, u/…, a saved feed) are ordinary links: they go to that
-  page. It shows as the normal page unless you had put it in gallery view before, and
-  Back returns you to the gallery you came from.
+- Clicking a subreddit or user (r/…, u/…) in a tile or in the caption, or picking a
+  saved feed, goes to that page and opens it as a gallery straight away, for this tab
+  only. Small back and forward arrows beside the page name in the title bar walk through
+  the gallery pages you visited; on a touch screen, swipe in from the left or right
+  edge. Ctrl / shift click opens the page in a new tab.
 - The options are icons; hover one to see what it does. They are grouped as Grid,
   Playback, Auto-play (gallery autoplay, its interval, autoscroll) and, on Reddit, Feeds
   (your saved feeds, save, delete, reload).
@@ -87,8 +89,8 @@ version. Install only one; if both are installed, only one runs on a page.
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
   Stepping a multi-image tile with its own arrows stops that tile's slideshow; it runs
   again once the tile leaves the screen or you move on to another item.
-- **Sound** — the sound button in the expanded view: click to mute or unmute, hold it and
-  move up or down for the volume (a vertical slider opens while you hold), or use the
+- **Sound** — the sound button in the video bar (beside fullscreen): click to mute or unmute, hold it and
+  move up or down for the volume (a vertical slider opens upwards while you hold), or use the
   mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
   button mutes. On Reddit the gallery starts from the mute and volume setting of Reddit's
   own video players whenever that setting has changed.
@@ -101,8 +103,7 @@ version. Install only one; if both are installed, only one runs on a page.
   video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit/fill,
   fullscreen. Videos have the gallery's own controls in a bar attached to the bottom edge
   of the video (play / pause, time, seek bar, fullscreen), the same in every browser; a
-  click on the video or Space also plays and pauses. While zoomed in, that bar stays at
-  the bottom of the screen, above the post buttons. On a tall screen the arrows move below a wide picture
+  click on the video or Space also plays and pauses. While zoomed in, that bar becomes a toolbar across the bottom of the screen, above the post buttons. On a tall screen the arrows move below a wide picture
   instead of covering its sides.
 - Looks for a newer version at most every 15 minutes. When there is one, the Gallery
   button gets a red dot and jiggles a few times; point at it and choose **Update to …**

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Reddit Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.9.4
+// @version      3.9.8
 // @description  Show any Reddit page (subreddit, user, search, custom feed / multireddit, front page) as a media gallery with infinite scroll and a lightbox.
 // @icon         https://www.redditstatic.com/shreddit/assets/favicon/192x192.png
 // @homepageURL  https://github.com/realteamnet/RedditGallery
@@ -92,12 +92,13 @@
   const HANDOFF = '#rg-gallery';   // marker on links opened in a new tab from the gallery
   const IGNORED_PARAMS = /^(rdt|utm_.+|ref|ref_source|ref_campaign|share_id|correlation_id|context|\$deep_link)$/i;
 
-  function pageKey() {
-    const q = new URLSearchParams(location.search);
+  function keyOf(u) {
+    const q = new URLSearchParams(u.search);
     for (const k of [...q.keys()]) if (IGNORED_PARAMS.test(k)) q.delete(k);
     const qs = q.toString();
-    return location.pathname.replace(/\/+$/, '').toLowerCase() + (qs ? '?' + qs : '');
+    return u.pathname.replace(/\/+$/, '').toLowerCase() + (qs ? '?' + qs : '');
   }
+  const pageKey = () => keyOf(location);
 
   // Per tab: pages opened in a new tab from the gallery (see HANDOFF). Nothing else writes it.
   const tabPages = (() => {
@@ -280,10 +281,59 @@
   };
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
-  // Going somewhere else from the gallery is an ordinary page change. The page you land on
-  // shows as a gallery only if it was put in gallery view before; this one stays
-  // remembered, so Back returns to the gallery.
-  const leaveTo = (href) => { location.assign(href); };
+  // Going somewhere else from the gallery is an ordinary page change, and the page you land
+  // on opens as a gallery too (for this tab only: tabPages, not the remembered pages).
+  // The trail is the list of gallery pages visited that way in this tab, with the place in
+  // it, so the header's back / forward buttons and the edge swipes can walk it. The
+  // browser's own Back is no use here: it is held while a gallery is open.
+  const trail = (() => {
+    const KEY = 'wg:trail';
+    const read = () => {
+      try { const t = JSON.parse(sessionStorage.getItem(KEY)); if (t && Array.isArray(t.list) && t.list[t.i]) return t; } catch { /* ignore */ }
+      return { list: [], i: -1 };
+    };
+    const write = (t) => { try { sessionStorage.setItem(KEY, JSON.stringify(t)); } catch { /* ignore */ } };
+    const go = (t, i) => {
+      t.i = i;
+      t.arriving = true;
+      write(t);
+      tabPages.add(t.list[i].key);
+      location.assign(t.list[i].href);
+    };
+    return {
+      // Called when a gallery opens: a page that was not reached through the trail starts a new one.
+      here() {
+        const t = read(), k = pageKey();
+        if (t.i >= 0 && (t.list[t.i].key === k || t.arriving)) {
+          if (!t.arriving && t.list[t.i].key === k) return;
+          t.list[t.i].key = k;                         // the site may have redirected to another spelling
+          t.arriving = false;
+          write(t);
+        } else {
+          // Reached some other way. Straight from the page the trail is on (a link the
+          // gallery did not handle): it goes on from there, so there is a way back.
+          let ref = null;
+          try { ref = new URL(document.referrer); } catch { /* no referrer */ }
+          const on = t.i >= 0 && !!ref && ref.origin === location.origin && keyOf(ref) === t.list[t.i].key;
+          const list = on ? t.list.slice(0, t.i + 1) : [];
+          list.push({ key: k, href: location.href, text: '' });
+          write({ list, i: list.length - 1 });
+        }
+      },
+      to(href, text) {
+        const t = read(), u = new URL(href, location.href);
+        if (t.i < 0) { t.list = [{ key: pageKey(), href: location.href, text: '' }]; t.i = 0; }
+        t.list[t.i].text = site.where().text;
+        t.list[t.i].href = location.href;
+        t.list = t.list.slice(Math.max(0, t.i - 30), t.i + 1);
+        t.list.push({ key: keyOf(u), href: u.href, text: text || '' });
+        go(t, t.list.length - 1);
+      },
+      peek(d) { const t = read(); return (t.list[t.i]?.key === pageKey() && t.list[t.i + d]) || null; },
+      step(d) { const t = read(); if (t.list[t.i]?.key !== pageKey() || !t.list[t.i + d]) return false; t.list[t.i].text = site.where().text; go(t, t.i + d); return true; },
+    };
+  })();
+  const leaveTo = (href, text) => trail.to(href, text);
   // r/… and u/… go to that page; a modified click opens it in a new tab instead.
   function feedSpan(text, src, inTile) {
     const href = location.origin + '/' + src + '/';
@@ -294,10 +344,9 @@
     n.addEventListener('click', (e) => {
       if (e.button) return;
       const newTab = e.ctrlKey || e.metaKey || e.shiftKey;
-      if (newTab && !inTile) return;                   // the link does that itself
       e.preventDefault();
       e.stopPropagation();
-      if (newTab) { try { window.open(href, '_blank', 'noopener'); } catch { /* blocked */ } } else leaveTo(href);
+      if (newTab) { try { window.open(href + HANDOFF, '_blank', 'noopener'); } catch { /* blocked */ } } else leaveTo(href, text);
     });
     return n;
   }
@@ -417,6 +466,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px
 .brand{min-width:0}
 #where{flex:0 1 auto;min-width:0;max-width:min(40vw,340px);overflow:hidden;text-overflow:ellipsis;margin-left:4px;padding:4px 10px;border-radius:999px;background:var(--ctl);border:1px solid var(--line);font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--text)}
 #where:empty{display:none}
+.hop{flex:none;width:26px;height:26px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+.hop svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#navBack{margin-left:4px}
+#navBack:not([hidden])+#where{margin-left:0}
 .end{display:flex;align-items:center;gap:8px;margin-left:auto}
 .dim{color:var(--mute);font-size:12px;white-space:nowrap;margin-right:4px}
 .opts{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-top:10px;border-top:1px solid #2b2d32}
@@ -515,9 +568,9 @@ button.chip{font-weight:500}
 @keyframes rg-in-prev{from{translate:-60vw 0;opacity:0}}
 @keyframes rg-out-next{to{translate:-60vw 0;opacity:0}}
 @keyframes rg-out-prev{to{translate:60vw 0;opacity:0}}
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 12px;padding:14px 16px 10px}
+.toolbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 12px;padding:14px 172px 10px 16px}
 .toolbar .group{flex-wrap:nowrap}
-.toolbar select,.toolbar button{height:34px;border-color:rgba(255,255,255,.07);background-color:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.toolbar select,.toolbar button{height:34px;border-color:#2e3036;background-color:#232428}
 .toolbar select{border-radius:999px;padding-left:14px}
 .toolbar select:hover,.toolbar button:hover{background-color:rgba(255,255,255,.14)}
 .toolbar .tbi{width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#cfccc6}
@@ -527,18 +580,21 @@ button.chip{font-weight:500}
 .toolbar .tbi.none,.toolbar .tbi.none:hover{opacity:.35;cursor:not-allowed;background-color:rgba(255,255,255,.04);color:#cfccc6}
 .volw{position:relative;display:inline-flex}
 #tbMute{touch-action:none}
-.volpop{position:absolute;z-index:6;top:calc(100% + 8px);left:50%;translate:-50% 0;width:38px;height:138px;padding:14px 0;box-sizing:border-box;display:flex;justify-content:center;border-radius:999px;background:rgba(28,29,33,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.5);touch-action:none;cursor:ns-resize}
+.volpop{position:absolute;z-index:6;bottom:calc(100% + 10px);left:50%;translate:-50% 0;width:38px;height:138px;padding:14px 0;box-sizing:border-box;display:flex;justify-content:center;border-radius:999px;background:rgba(28,29,33,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.5);touch-action:none;cursor:ns-resize}
 .vtrack{position:relative;width:6px;height:100%;border-radius:3px;background:rgba(255,255,255,.16)}
 .vfill{position:absolute;left:0;right:0;bottom:0;height:var(--vol,100%);border-radius:3px;background:var(--acc)}
 .vfill::after{content:"";position:absolute;left:50%;top:0;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.stage>video{cursor:pointer}
-.lb.vid .stage{padding-bottom:58px}
+.stage>video{cursor:pointer;border-radius:0;box-shadow:none}
+.lb.vid .amb{display:none}
+.lb.vid .stage{padding-bottom:48px}
 .lb.vid .stage.fit-fill{padding-bottom:0}
 #ver{cursor:pointer}
 #ver:hover{color:var(--acc)}
-.vc{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:4px 6px;border-radius:999px;background:rgba(28,29,33,.94);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s}
+.vc{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:4px 6px;border-radius:0 0 10px 10px;background:#1c1d21;border:1px solid #2e3036}
+.vc.dock{border-radius:0;border-width:1px 0}
 .vc .tbi{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border-color:transparent;background:transparent;color:#f3f1ec}
 .vc .tbi:hover{background:rgba(255,255,255,.14)}
+.vc .tbi.none,.vc .tbi.none:hover{opacity:.35;cursor:not-allowed;background:transparent}
 .vc .tbi svg{width:18px;height:18px;fill:currentColor}
 .vt{flex:none;min-width:36px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}
 .vseek{position:relative;flex:1;min-width:40px;height:26px;cursor:pointer;touch-action:none}
@@ -551,7 +607,7 @@ button.chip{font-weight:500}
 .vc.wait .vseek::before{background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.38),rgba(255,255,255,.12)) 0 0/200% 100%;animation:wg-wait 1s linear infinite}
 @keyframes wg-wait{to{background-position:-200% 0}}
 .lb.under .nav{top:var(--navy)}
-.toolbar .lbclose{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:0 16px 0 13px;font-weight:600}
+.toolbar .lbclose{position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:0 16px 0 13px;font-weight:600}
 .lbclose svg{width:15px;height:15px}
 .cap{flex:1 1 260px;min-width:0;text-align:left;font-size:12.5px;color:var(--mute);overflow:hidden}
 .cap a{color:var(--text);text-decoration:none}
@@ -561,12 +617,12 @@ button.chip{font-weight:500}
 .cap .row{margin-top:3px}
 .cap .row>*{color:var(--mute);font-weight:400}
 .cap .row>*+*::before{content:"·";display:inline-block;margin:0 8px;color:#4c4f55}
-.nav{position:absolute;z-index:1;top:50%;transform:translateY(-50%);width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f3f1ec;cursor:pointer;opacity:.75}
+.nav{position:absolute;z-index:1;top:50%;transform:translateY(-50%);width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #33353b;background:#1c1d21;color:#f3f1ec;cursor:pointer}
 .nav svg,.tnav svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .prev svg,.tprev svg{transform:scaleX(-1)}
 .c2,.nav.two .c1{display:none}
 .nav.two .c2{display:inline}
-.nav:hover{opacity:1;background:rgba(255,255,255,.14)}
+.nav:hover{background:#2c2e34}
 .prev{left:16px}.next{right:16px}
 .nav.in{border-color:rgba(233,180,76,.55);color:var(--acc)}
 .nav.in::after{content:attr(data-n);position:absolute;top:100%;margin-top:7px;font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1;white-space:nowrap;color:var(--acc);text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -575,7 +631,7 @@ button.chip{font-weight:500}
 .lb.idle{cursor:none}
 .lb.idle .toolbar,.lb.idle .postbar,.lb.idle .vc,.lb.idle .cap,.lb.idle .nav{opacity:0;pointer-events:none}
 .sep{width:1px;height:22px;align-self:center;background:var(--line)}
-.postbar{position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:calc(100% - 24px);margin:6px auto 16px;padding:5px;border-radius:999px;background:rgba(28,29,33,.72);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .25s}
+.postbar{position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:calc(100% - 24px);margin:6px auto 16px;padding:5px;border-radius:999px;background:#1c1d21;border:1px solid #2e3036;transition:opacity .25s}
 .acts,.menu{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 .menu{padding-left:6px;margin-left:2px;border-left:1px solid rgba(255,255,255,.1)}
 .menu .pa{width:36px;padding:0;justify-content:center}
@@ -663,6 +719,9 @@ button.chip{font-weight:500}
   .votes .pa{width:auto;padding:0 10px}
   .toolbar .lbclose span{display:none}
   .toolbar .lbclose{width:34px;padding:0;justify-content:center}
+  .toolbar{padding-right:16px}
+  .toolbar:has(.cap[hidden]){padding-right:60px}
+  .cap{padding-right:44px;box-sizing:border-box}
   .postbar{margin-bottom:10px;border-radius:22px}
   .menu{border-left:0;padding-left:0;margin-left:0}
   .lb.cmt{padding-right:0}
@@ -708,7 +767,7 @@ button.chip{font-weight:500}
 <button class="fab" title="Open gallery (Alt+G). Drag to move it." aria-label="Gallery"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="8" rx="1.3"/><rect x="9" y="1" width="6" height="5" rx="1.3"/><rect x="1" y="11" width="6" height="4" rx="1.3"/><rect x="9" y="8" width="6" height="7" rx="1.3"/></svg><span class="fl">Gallery</span><span class="fu" hidden></span></button>
 <div class="app">
   <header>
-    <span class="brand keep"><i></i>Gallery<small id="ver"></small><span id="where"></span></span>
+    <span class="brand keep"><i></i>Gallery<small id="ver"></small><button id="navBack" class="hop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="where"></span><button id="navFwd" class="hop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16.5 12l-7 7"/></svg></button></span>
     <div class="end keep">
       <span id="count" class="dim"></span>
       <button id="update" class="primary" title="A newer version is available. Opens it so your userscript manager can install it." hidden></button>
@@ -772,7 +831,6 @@ button.chip{font-weight:500}
     <div class="toolbar">
       <div class="cap"></div>
       <div class="group vo">
-        <span class="volw"><button id="tbMute" class="tbi" title="Mute or unmute (M)"></button><div class="volpop" hidden><div class="vtrack"><div class="vfill"></div></div></div></span>
         <select id="tbSpeed" title="Video playback speed">
           <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option>
           <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
@@ -789,7 +847,6 @@ button.chip{font-weight:500}
         <button id="tbCaption" class="tbi" title="Show or hide the details (title, subreddit, age)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.6v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         <button id="lbRefresh" class="tbi" title="Reload the page (shift-click to fetch the listing again without reloading)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <span class="sep"></span>
       <button class="lbclose" title="Back to the grid (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Back to grid</span></button>
     </div>
     <div class="panel" id="reportBox" hidden>
@@ -806,6 +863,7 @@ button.chip{font-weight:500}
       <span id="vcNow" class="vt">0:00</span>
       <div class="vseek" role="slider" aria-label="Position in the video"><i class="vbuf"></i><i class="vpos"></i><i class="vknob"></i></div>
       <span id="vcDur" class="vt">0:00</span>
+      <span class="volw"><button id="tbMute" class="tbi" title="Mute or unmute (M)"></button><div class="volpop" hidden><div class="vtrack"><div class="vfill"></div></div></div></span>
       <button id="vcFull" class="tbi" title="Fullscreen (F)"></button>
     </div>
     <div class="postbar rd"><span class="acts"></span><span class="menu"></span></div>
@@ -1225,7 +1283,16 @@ button.chip{font-weight:500}
     const n = items.length;
     const it = items[0];
     const a = el('a', 'tile' + (post.over_18 ? ' nsfw' : ''));
-    a.href = site.postHref(post);
+    // The tile is a link to the post only for the moment someone asks for a new tab or the
+    // link menu (modifier key, middle or right button, long press). At rest it has no
+    // address, so a plain click or tap can never leave the gallery for the post page,
+    // whatever else on the page is listening for clicks on links.
+    const href = site.postHref(post);
+    a.tabIndex = 0;
+    a.setAttribute('role', 'link');
+    a.addEventListener('pointerdown', (e) => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) a.href = href; else a.removeAttribute('href'); });
+    a.addEventListener('contextmenu', () => { a.href = href; });
+    a.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target === a) { e.preventDefault(); a.click(); } });
 
     let base;
     if (it.thumb || it.type === 'image' || n > 1) {
@@ -1474,6 +1541,12 @@ button.chip{font-weight:500}
     const here = site.where();
     $('#where').textContent = here.text;
     $('#where').title = here.title;
+    for (const [id, d, word] of [['#navBack', -1, 'Back'], ['#navFwd', 1, 'Forward']]) {
+      const e = trail.peek(d), b = $(id);
+      b.hidden = !e;
+      b.title = e ? `${word} to ${e.text || 'the gallery page you came from'} (swipe in from the screen edge)` : '';
+      b.setAttribute('aria-label', b.title);
+    }
     const s = currentSort();
     $('#sort').value = SORTS.includes(s) && s !== 'best' ? s : '';
     $('#time').value = S.query.get('t') || 'day';
@@ -1487,6 +1560,8 @@ button.chip{font-weight:500}
     sel.value = selected;
   }
 
+  $('#navBack').onclick = () => trail.step(-1);
+  $('#navFwd').onclick = () => trail.step(1);
   $('#feeds').onchange = (e) => { if (e.target.value) leaveTo(location.origin + '/' + String(cfg.feeds[e.target.value]).replace(/^\/+/, '')); };
   $('#saveFeed').onclick = () => {
     const dflt = S.path.split('/').filter(Boolean).pop() || 'front page';
@@ -1858,26 +1933,29 @@ button.chip{font-weight:500}
   // there is free room below it (a landscape picture on a portrait screen), they go under
   // the media instead. Offsets, not client rectangles: those move with the slide animation
   // and the zoom.
-  // The video's control bar hangs on the bottom edge of the video, as wide as the video.
-  // While zoomed the video no longer has a visible bottom edge, so the bar docks along the
-  // bottom of the stage (just above the post buttons) until the zoom is undone.
+  // The video's control bar is attached to the bottom edge of the video, as wide as the
+  // video. While zoomed the video no longer has a visible bottom edge, so the bar becomes a
+  // toolbar across the whole width at the bottom (just above the post buttons) until the
+  // zoom is undone.
   function placeVc() {
     const v = lbVideo();
     if (!v) return 0;
-    const h = vc.offsetHeight || 44, lo = stage.offsetLeft + 12, hi = stage.offsetLeft + stage.offsetWidth - 12;
-    const floor = stage.offsetTop + stage.offsetHeight - h - 6;
-    let w = Math.min(900, hi - lo), cx = (lo + hi) / 2, top = floor;
-    if (v.offsetWidth && !stage.classList.contains('zoomed')) {
+    const h = vc.offsetHeight || 44, lo = stage.offsetLeft, hi = stage.offsetLeft + stage.offsetWidth;
+    const floor = stage.offsetTop + stage.offsetHeight - h;
+    let w = hi - lo, cx = (lo + hi) / 2, top = floor;
+    const docked = !(v.offsetWidth && !stage.classList.contains('zoomed'));
+    if (!docked) {
       w = clamp(v.offsetWidth, Math.min(320, hi - lo), hi - lo);
       cx = stage.offsetLeft + v.offsetLeft + v.offsetWidth / 2;
-      top = Math.min(stage.offsetTop + v.offsetTop + v.offsetHeight + 6, floor);
+      top = Math.min(stage.offsetTop + v.offsetTop + v.offsetHeight, floor);
     }
+    vc.classList.toggle('dock', docked);
     seekW = 0;                                        // its track may have a new width
     seekPx = -1;
     vc.style.width = w + 'px';
     vc.style.left = clamp(cx - w / 2, lo, Math.max(lo, hi - w)) + 'px';
     vc.style.top = top + 'px';
-    return h + 6;
+    return h;
   }
 
   function placeNav() {
@@ -2393,10 +2471,29 @@ button.chip{font-weight:500}
   // once a touch has lasted FLICK_MS and is moving sideways, it belongs to the video.
   const FLICK_MS = 250, SCRUB_SPAN = 60;             // a slide across the whole screen covers at most this many seconds
   let touch = null;
+  // A swipe that starts at the left / right edge of the screen and moves inwards goes back /
+  // forward through the gallery pages visited, in the grid and in the expanded view. Only
+  // when there is such a page; otherwise the touch is an ordinary one.
+  let edge = null;
+  app.addEventListener('touchstart', (e) => {
+    edge = null;
+    if (e.touches.length !== 1 || !app.classList.contains('open') || zoom !== 1) return;
+    const { clientX: x, clientY: y } = e.touches[0], d = x <= 24 ? -1 : x >= innerWidth - 24 ? 1 : 0;
+    if (d && trail.peek(d)) edge = { d, x, y };
+  }, { capture: true, passive: true });
+  app.addEventListener('touchend', (e) => {
+    const from = edge;
+    edge = null;
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.x, dy = e.changedTouches[0].clientY - from.y;
+    if (dx * -from.d > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) trail.step(from.d);
+  }, { capture: true, passive: true });
+  app.addEventListener('touchcancel', () => { edge = null; }, { capture: true, passive: true });
+
   lb.addEventListener('touchstart', (e) => {
     const t = e.composedPath()[0];
     // a pinch, a panel that scrolls itself, or a control bar (its sliders are dragged, not swiped)
-    if (e.touches.length > 1 || cmtBox.contains(t) || reportBox.contains(t) || vc.contains(t) || tb.contains(t)) { touch = null; return; }
+    if (edge || e.touches.length > 1 || cmtBox.contains(t) || reportBox.contains(t) || vc.contains(t) || tb.contains(t)) { touch = null; return; }
     // A picture taller than the screen scrolls to its end before a swipe up closes it.
     const atEnd = stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 1;
     const { clientX: x, clientY: y } = e.touches[0];
@@ -2451,6 +2548,7 @@ button.chip{font-weight:500}
   }
 
   function openGallery(force) {
+    trail.here();
     siteSound();
     app.classList.add('open');
     syncFab();
