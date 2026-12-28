@@ -104,8 +104,8 @@ nothing on another site until you switch it on there.
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
   Stepping a multi-image tile with its own arrows stops that tile's slideshow; it runs
   again once the tile leaves the screen or you move on to another item.
-- **Sound** — the sound button in the video bar (beside fullscreen): click to mute or unmute, hold it and
-  move up or down for the volume (a vertical slider opens upwards while you hold), or use the
+- **Sound** — the sound button in the video bar (beside fullscreen): click it for the volume slider (drag it down to 0 to
+  mute; M mutes and unmutes), press it and move up or down to set the volume in one go, or use the
   mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
   button mutes. Every page starts muted; the volume level is remembered. The icon is a
   speaker in a circle: with a wave (on), with an x (muted), struck through (no audio).

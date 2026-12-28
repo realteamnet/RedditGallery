@@ -19,7 +19,8 @@ export function initSound() {
     st.volTouch = e.pointerType !== 'mouse';
     if (noSound()) return;
     st.volHold = { y: e.clientY, v: cfg.muted ? 0 : cfg.volume, open: false };
-    st.volHold.timer = setTimeout(() => { if (st.volHold) { st.volHold.open = true; showVol(true); } }, 350);
+    // Touch: holding opens the slider. With a mouse a click does (below), so there is nothing to wait for.
+    if (st.volTouch) st.volHold.timer = setTimeout(() => { if (st.volHold) { st.volHold.open = true; showVol(true); } }, 350);
     try { dom.tbMute.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
   });
   dom.tbMute.addEventListener('pointermove', (e) => {
@@ -32,7 +33,11 @@ export function initSound() {
   dom.tbMute.addEventListener('pointercancel', volDrop);
   dom.tbMute.onclick = () => {
     if (st.volSkip) { st.volSkip = false; return; }
-    if (st.volTouch && dom.volPop.hidden && !noSound()) showVol(true);
+    // Mouse: a click opens or closes the slider and never mutes; muting is dragging it down
+    // to 0 (or M). Touch: a tap opens it, a tap on the button while it is open mutes.
+    if (noSound()) lbMute();
+    else if (!st.volTouch) showVol(dom.volPop.hidden);
+    else if (dom.volPop.hidden) showVol(true);
     else lbMute();
   };
   dom.tbMute.addEventListener('wheel', (e) => {

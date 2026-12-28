@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://github.com/realteamnet/RedditGallery
-// @version      0.1.7
+// @version      0.1.8
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it for, with full support for Reddit (posts, votes, comments, saved feeds).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js
@@ -1274,7 +1274,7 @@
       setHTML(b, none ? TB_ICON.nosound : cfg.muted ? TB_ICON.muted : TB_ICON.sound);
       if (id === "#mute") b.title = cfg.muted ? "All videos are muted (click for sound)" : "Sound is on for all videos (click to mute)";
       else {
-        b.title = none ? "This video has no sound" : (cfg.muted ? "Unmute" : "Mute") + " (M). Hold and drag up or down for the volume.";
+        b.title = none ? "This video has no sound" : "Volume: click for the slider, drag it down to 0 to mute (M mutes and unmutes)";
         dom.volPop.style.setProperty("--vol", (cfg.muted ? 0 : cfg.volume) * 100 + "%");
       }
       b.classList.toggle("on", !cfg.muted && !none);
@@ -2866,7 +2866,6 @@
     st.volHold = null;
     if (!held) return;
     saveSound();
-    if (!st.volTouch) showVol(false);
     st.volSkip = true;
     setTimeout(() => {
       st.volSkip = false;
@@ -2889,7 +2888,7 @@
       st.volTouch = e.pointerType !== "mouse";
       if (noSound()) return;
       st.volHold = { y: e.clientY, v: cfg.muted ? 0 : cfg.volume, open: false };
-      st.volHold.timer = setTimeout(() => {
+      if (st.volTouch) st.volHold.timer = setTimeout(() => {
         if (st.volHold) {
           st.volHold.open = true;
           showVol(true);
@@ -2917,7 +2916,9 @@
         st.volSkip = false;
         return;
       }
-      if (st.volTouch && dom.volPop.hidden && !noSound()) showVol(true);
+      if (noSound()) lbMute();
+      else if (!st.volTouch) showVol(dom.volPop.hidden);
+      else if (dom.volPop.hidden) showVol(true);
       else lbMute();
     };
     dom.tbMute.addEventListener("wheel", (e) => {

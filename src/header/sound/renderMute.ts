@@ -12,7 +12,7 @@ export function renderMute() {
     setHTML(b, none ? TB_ICON.nosound : cfg.muted ? TB_ICON.muted : TB_ICON.sound);
     if (id === '#mute') b.title = cfg.muted ? 'All videos are muted (click for sound)' : 'Sound is on for all videos (click to mute)';
     else {
-      b.title = none ? 'This video has no sound' : (cfg.muted ? 'Unmute' : 'Mute') + ' (M). Hold and drag up or down for the volume.';
+      b.title = none ? 'This video has no sound' : 'Volume: click for the slider, drag it down to 0 to mute (M mutes and unmutes)';
       dom.volPop.style.setProperty('--vol', (cfg.muted ? 0 : cfg.volume) * 100 + '%');
     }
     b.classList.toggle('on', !cfg.muted && !none);
