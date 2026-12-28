@@ -42,7 +42,10 @@ export function initOptions() {
   };
   $<HTMLSelectElement>('#sort').onchange = () => applySort($<HTMLSelectElement>('#sort').value, $<HTMLSelectElement>('#time').value);
   $<HTMLSelectElement>('#time').onchange = () => applySort($<HTMLSelectElement>('#sort').value, $<HTMLSelectElement>('#time').value);
-  dom.colsSel.append(new Option('auto', '0'));
+  const auto = new Option('\u221E', '0');             // the infinity sign stands for auto
+  auto.title = 'Automatic: as many columns as suit the window';
+  auto.setAttribute('aria-label', 'Automatic');
+  dom.colsSel.append(auto);
   for (let n = 1; n <= 15; n++) dom.colsSel.append(new Option(String(n), String(n)));
   dom.colsSel.value = String(clamp(cfg.columns | 0, 0, 15));
   dom.colsSel.onchange = () => {

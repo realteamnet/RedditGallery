@@ -1,6 +1,6 @@
 {
   "name": "web-gallery-view",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "private": true,
   "description": "Userscript: a masonry media gallery and lightbox over any page, with full support for Reddit.",
   "homepage": "https://github.com/realteamnet/RedditGallery",

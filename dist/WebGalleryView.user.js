@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://github.com/realteamnet/RedditGallery
-// @version      0.1.11
+// @version      0.1.12
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it for, with full support for Reddit (posts, votes, comments, saved feeds).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js
@@ -2771,7 +2771,10 @@
     };
     $("#sort").onchange = () => applySort($("#sort").value, $("#time").value);
     $("#time").onchange = () => applySort($("#sort").value, $("#time").value);
-    dom.colsSel.append(new Option("auto", "0"));
+    const auto = new Option("∞", "0");
+    auto.title = "Automatic: as many columns as suit the window";
+    auto.setAttribute("aria-label", "Automatic");
+    dom.colsSel.append(auto);
     for (let n = 1; n <= 15; n++) dom.colsSel.append(new Option(String(n), String(n)));
     dom.colsSel.value = String(clamp(cfg.columns | 0, 0, 15));
     dom.colsSel.onchange = () => {
