@@ -61,35 +61,6 @@
   max-height: none;
 }
 
-.stage.fit-actual > img, .stage.fit-actual > video {
-  max-width: none;
-  max-height: none;
-}
-
-.stage.fit-fit > img, .stage.fit-fit > video {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
-  box-shadow: none;
-}
-
-.stage.fit-fill {
-  padding: 0;
-  overflow: hidden;
-}
-
-.stage.fit-fill > img, .stage.fit-fill > video {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: cover;
-  border-radius: 0;
-  box-shadow: none;
-}
-
 .stage.zoomed {
   overflow: visible;
   clip-path: inset(0 0 -100vh 0);

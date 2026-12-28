@@ -87,8 +87,6 @@ export const st = {
   // lightbox/toolbar
   lbFull: false,
   fsByUs: false,
-  // Z flips between filling the screen and whichever mode you were on before.
-  lastFit: undefined as any,
   // In fullscreen the toolbar, caption and arrows fade out after a pause and return on movement.
   idleTimer: undefined as any,
 

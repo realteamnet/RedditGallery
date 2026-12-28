@@ -60,8 +60,22 @@
   .lb.vid .vc.four #vcNow {
     display: none;
   }
-  .stage.fit-fill {
-    padding: 0;
+  // A video: the seek slider gets a row of its own, as long as the bar, so it is easy to
+  // drag with a thumb. The buttons are the second row.
+  .lb.vid .stage {
+    padding-bottom: 92px;
+  }
+  .lb.vid .vc {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0;
+    border-radius: 20px;
+  }
+  .lb.vid .vseek {
+    order: -1;
+    flex: 0 0 calc(100% - 20px);
+    margin: 0 10px;
+    height: 30px;
   }
   .pa .t {
     display: none;

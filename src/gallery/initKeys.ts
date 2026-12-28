@@ -3,7 +3,7 @@ import { toggle } from './toggle';
 import { lbMute } from '../header/sound/lbMute';
 import { closeLb } from '../lightbox/closeLb';
 import { showSlide } from '../lightbox/showSlide';
-import { toggleFill } from '../lightbox/toolbar/toggleFill';
+import { toggleFit } from '../lightbox/toolbar/toggleFit';
 import { toggleFullscreen } from '../lightbox/toolbar/toggleFullscreen';
 import { wake } from '../lightbox/toolbar/wake';
 import { lbVideo } from '../lightbox/videobar/lbVideo';
@@ -38,7 +38,7 @@ export function initKeys() {
     else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'f' || e.key === 'F')) toggleFullscreen();
     else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'm' || e.key === 'M')) lbMute();
     else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === ' ' && lbVideo()) togglePlay();
-    else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) toggleFill();
+    else if (lbOpen && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) toggleFit();
     else handled = false;
     if (handled) { e.preventDefault(); e.stopPropagation(); }
   }, true);

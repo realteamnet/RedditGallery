@@ -97,7 +97,7 @@ instead; it does nothing on a site until you switch it on there, and it is on fo
 ## Features
 
 - **Masonry grid** — wide pictures span two or three columns; new pages append
-  without reshuffling what is on screen. Pick the column count and widen landscape items (a widened item takes half the width at most).
+  without reshuffling what is on screen. Pick the column count (on auto it is 1, 2 or an odd number) and widen landscape items (a widened item takes half the width at most).
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
 - **Playback** — global mute, autoplay all, gallery autoplay with an interval, and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
@@ -117,7 +117,7 @@ instead; it does nothing on a site until you switch it on there, and it is on fo
   On a video a quick flick steps and a slower slide scrubs through it. Double click
   or double tap a picture or video to zoom in on that spot, drag to pan, and triple click
   or click beside it to zoom back out. Pinching with two fingers zooms the picture or
-  video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit/fill,
+  video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit the screen or the width,
   fullscreen. Videos have the gallery's own controls in a bar attached to the bottom edge
   of the video (play / pause, time, seek bar, fullscreen), the same in every browser; a
   click on the video or Space also plays and pauses. While zoomed in, that bar floats at the bottom of the screen, above the post buttons. On a tall screen the arrows move below a wide picture
@@ -163,7 +163,7 @@ instead; it does nothing on a site until you switch it on there, and it is on fo
 | C | Toggle comments (Reddit) |
 | M | Mute / unmute |
 | F | Fullscreen |
-| Z | Toggle fit / fill |
+| Z | Fit the screen / fit the width |
 | Esc | Close panel → comments → lightbox → gallery |
 
 ## Notes
