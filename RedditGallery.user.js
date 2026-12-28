@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Reddit Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.9.1
+// @version      3.9.2
 // @description  Show any Reddit page (subreddit, user, search, custom feed / multireddit, front page) as a media gallery with infinite scroll and a lightbox.
 // @icon         https://www.redditstatic.com/shreddit/assets/favicon/192x192.png
 // @homepageURL  https://github.com/realteamnet/RedditGallery
@@ -279,25 +279,24 @@
   };
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
-  // r/… and u/… load that feed in the gallery; a modified click opens it on Reddit instead.
-  function goFeed(src) {
-    if (lb.classList.contains('open')) closeLb();
-    goSource(src);
-  }
+  // Going somewhere else from the gallery is an ordinary page change. The page you land on
+  // shows as a gallery only if it was put in gallery view before; this one stays
+  // remembered, so Back returns to the gallery.
+  const leaveTo = (href) => { location.assign(href); };
+  // r/… and u/… go to that page; a modified click opens it in a new tab instead.
   function feedSpan(text, src, inTile) {
-    const n = el(inTile ? 'span' : 'a', 'go', text);
-    if (!inTile) {
-      n.href = location.origin + '/' + src;
-      n.target = '_blank';
-      n.rel = 'noopener noreferrer';
-    }
-    n.title = 'Show ' + text + ' in the gallery';
+    const href = location.origin + '/' + src + '/';
+    const n = el(inTile ? 'span' : 'a', 'go', text);   // a tile is a link already, so no link inside it
+    if (!inTile) n.href = href;
+    n.title = 'Go to ' + text;
     n.setAttribute('role', 'link');
     n.addEventListener('click', (e) => {
-      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;   // let it open on Reddit
+      if (e.button) return;
+      const newTab = e.ctrlKey || e.metaKey || e.shiftKey;
+      if (newTab && !inTile) return;                   // the link does that itself
       e.preventDefault();
       e.stopPropagation();
-      goFeed(src);
+      if (newTab) { try { window.open(href, '_blank', 'noopener'); } catch { /* blocked */ } } else leaveTo(href);
     });
     return n;
   }
@@ -415,10 +414,9 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px
   linear-gradient(var(--acc) 0 0) 0 0/7px 7px no-repeat,linear-gradient(var(--acc) 0 0) 9px 0/7px 10px no-repeat,
   linear-gradient(var(--acc) 0 0) 0 9px/7px 7px no-repeat,linear-gradient(var(--acc) 0 0) 9px 12px/7px 4px no-repeat;opacity:.9}
 .gr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#gFeed{flex:1 1 420px;min-width:0}
-.joined{display:flex;flex:1 1 220px;min-width:0}
-#src{flex:1;min-width:0;border-radius:8px 0 0 8px}
-.joined button{border-radius:0 8px 8px 0;margin-left:-1px}
+.brand{min-width:0}
+#where{flex:0 1 auto;min-width:0;max-width:min(40vw,340px);overflow:hidden;text-overflow:ellipsis;margin-left:4px;padding:4px 10px;border-radius:999px;background:var(--ctl);border:1px solid var(--line);font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--text)}
+#where:empty{display:none}
 .end{display:flex;align-items:center;gap:8px;margin-left:auto}
 .dim{color:var(--mute);font-size:12px;white-space:nowrap;margin-right:4px}
 .opts{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-top:10px;border-top:1px solid #2b2d32}
@@ -446,9 +444,12 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 .chip:hover{background:var(--ctl-h)}
 label.chip:has(>input[type=checkbox]){position:relative;padding-left:11px}
 label.chip>input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-label.chip:has(>input[type=checkbox])::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#4a4d54;transition:background .15s,box-shadow .15s}
+.chip .ic{display:inline-flex;flex:none;color:var(--mute);transition:color .15s}
+.chip svg{display:block;width:17px;height:17px;fill:currentColor}
+.chip:hover .ic,button.chip:hover{color:var(--text)}
+button.chip{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;color:var(--mute)}
+label.chip:has(>input:checked) .ic{color:var(--acc)}
 label.chip:has(>input:checked){border-color:rgba(233,180,76,.45);background:rgba(233,180,76,.1);color:#f4e4c1}
-label.chip:has(>input:checked)::before{background:var(--acc);box-shadow:0 0 6px rgba(233,180,76,.7)}
 label.chip:has(>input:focus-visible){border-color:var(--acc);box-shadow:0 0 0 3px rgba(233,180,76,.18)}
 .chip select{height:24px;margin-right:-8px;padding:0 24px 0 9px;border-radius:999px;font-size:12px;background-color:rgba(0,0,0,.22);border-color:transparent;background-position:right 8px center}
 button.chip{font-weight:500}
@@ -638,13 +639,13 @@ button.chip{font-weight:500}
 
 @media (max-width:700px){
   header{padding:8px 10px;gap:8px}
-  .brand{flex:1 1 100%;min-height:32px}
+  .brand{flex:1 1 100%;min-height:32px;box-sizing:border-box;padding-right:82px}
   .bar-up header{padding-right:86px}
-  .bar-up .brand{flex:0 0 auto;min-height:0;font-size:0;gap:0}
-  .bar-up .brand small,.bar-up #count{display:none}
+  .bar-up .brand{flex:0 0 auto;min-height:0;font-size:0;gap:0;padding-right:0}
+  .bar-up .brand small,.bar-up #where,.bar-up #count{display:none}
+  #where{max-width:none;flex:0 1 auto}
   .win{top:8px;right:8px}
   .bar-up .win{top:5px}
-  #gFeed{flex-basis:100%}
   .end{margin-left:0}
   .opts{gap:8px 14px}
   .scroller{padding:6px}
@@ -702,17 +703,7 @@ button.chip{font-weight:500}
 <button class="fab" title="Open gallery (Alt+G). Drag to move it." aria-label="Gallery"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="8" rx="1.3"/><rect x="9" y="1" width="6" height="5" rx="1.3"/><rect x="1" y="11" width="6" height="4" rx="1.3"/><rect x="9" y="8" width="6" height="7" rx="1.3"/></svg><span class="fl">Gallery</span><span class="fu" hidden></span></button>
 <div class="app">
   <header>
-    <span class="brand keep"><i></i>Gallery<small id="ver"></small></span>
-    <div class="gr rd" id="gFeed">
-      <span class="joined">
-        <input id="src" type="text" spellcheck="false" placeholder="r/pics+aww, user/name/m/feed, or a reddit URL">
-        <button id="go" class="primary">Load</button>
-      </span>
-      <select id="feeds" title="Your saved feeds"></select>
-      <button id="saveFeed" title="Save the current feed">Save</button>
-      <button id="delFeed" title="Delete the selected saved feed">Delete</button>
-      <button id="refresh" title="Reload the page (shift-click to fetch the listing again without reloading)">Refresh</button>
-    </div>
+    <span class="brand keep"><i></i>Gallery<small id="ver"></small><span id="where"></span></span>
     <div class="gr keep">
       <select id="sort" class="rd" title="Sort">
         <option value="">default order</option><option>hot</option><option>new</option>
@@ -739,22 +730,33 @@ button.chip{font-weight:500}
     <div class="opts">
       <div class="group">
         <span class="gh">Grid</span>
-        <label class="chip">Columns <select id="cols" title="Number of columns"></select></label>
-        <label class="chip"><input id="wide" type="checkbox">Widen landscape</label>
-        <label class="chip rd"><input id="nsfw" type="checkbox">Blur NSFW</label>
-        <label class="chip rd"><input id="prev" type="checkbox">Link previews</label>
+        <label class="chip" title="Number of columns"><select id="cols" aria-label="Number of columns"></select></label>
+        <label class="chip" title="Widen landscape items: let wide pictures span several columns"><input id="wide" type="checkbox" aria-label="Widen landscape items"></label>
+        <label class="chip rd" title="Blur NSFW posts until you point at them"><input id="nsfw" type="checkbox" aria-label="Blur NSFW"></label>
+        <label class="chip rd" title="Link previews: include link posts that only have a preview picture"><input id="prev" type="checkbox" aria-label="Link previews"></label>
       </div>
       <div class="group">
         <span class="gh">Playback</span>
-        <button id="mute" class="chip" title="Mute or unmute all videos" aria-pressed="false"></button>
-        <label class="chip"><input id="autoall" type="checkbox">Autoplay all</label>
-        <label class="chip"><input id="gauto" type="checkbox">Gallery autoplay <select id="gms" title="Seconds between images"></select></label>
-        <label class="chip"><input id="ascroll" type="checkbox">Autoscroll
-          <select id="aspeed" title="Scrolling speed">
+        <button id="mute" class="chip" aria-pressed="false"></button>
+        <label class="chip" title="Autoplay all: play every video and GIF on screen at once"><input id="autoall" type="checkbox" aria-label="Autoplay all videos"></label>
+      </div>
+      <div class="group">
+        <span class="gh">Auto-play</span>
+        <label class="chip" title="Gallery autoplay: step through the pictures of multi-image posts"><input id="gauto" type="checkbox" aria-label="Gallery autoplay"></label>
+        <label class="chip" title="Seconds between pictures"><select id="gms" aria-label="Seconds between pictures"></select></label>
+        <label class="chip" title="Autoscroll: move down the grid by itself, at the chosen speed"><input id="ascroll" type="checkbox" aria-label="Autoscroll">
+          <select id="aspeed" aria-label="Scrolling speed">
             <option value="25">slow</option><option value="60">medium</option>
             <option value="120">fast</option><option value="240">faster</option>
           </select>
         </label>
+      </div>
+      <div class="group rd">
+        <span class="gh">Feeds</span>
+        <select id="feeds" title="Go to one of your saved feeds"></select>
+        <button id="saveFeed" class="chip" title="Save this page as a feed" aria-label="Save this page as a feed"></button>
+        <button id="delFeed" class="chip" title="Delete the selected saved feed" aria-label="Delete the selected saved feed"></button>
+        <button id="refresh" class="chip" title="Reload the page (shift-click to fetch the listing again without reloading)" aria-label="Reload"></button>
       </div>
     </div>
   </header>
@@ -1445,7 +1447,9 @@ button.chip{font-weight:500}
    *  Header controls
    * ------------------------------------------------------------------ */
   function refreshHeader() {
-    $('#src').value = sourceString();
+    const here = site.where();
+    $('#where').textContent = here.text;
+    $('#where').title = here.title;
     const s = currentSort();
     $('#sort').value = SORTS.includes(s) && s !== 'best' ? s : '';
     $('#time').value = S.query.get('t') || 'day';
@@ -1454,23 +1458,12 @@ button.chip{font-weight:500}
 
   function renderFeeds(selected = '') {
     const sel = $('#feeds');
-    sel.replaceChildren(new Option('Saved feeds', ''));
+    sel.replaceChildren(new Option('Go to a saved feed…', ''));
     Object.keys(cfg.feeds).sort((a, b) => a.localeCompare(b)).forEach((name) => sel.append(new Option(name, name)));
     sel.value = selected;
   }
 
-  function goSource(str) {
-    const s = parseSource(str);
-    if (!s) return setStatus('That does not look like a Reddit address.', true);
-    S.restore = null;
-    S.path = s.path;
-    S.query = s.query;
-    reset();
-  }
-
-  $('#go').onclick = () => goSource($('#src').value);
-  $('#src').addEventListener('keydown', (e) => { if (e.key === 'Enter') goSource(e.target.value); });
-  $('#feeds').onchange = (e) => { if (e.target.value) goSource(cfg.feeds[e.target.value]); };
+  $('#feeds').onchange = (e) => { if (e.target.value) leaveTo(location.origin + '/' + String(cfg.feeds[e.target.value]).replace(/^\/+/, '')); };
   $('#saveFeed').onclick = () => {
     const dflt = S.path.split('/').filter(Boolean).pop() || 'front page';
     const name = (prompt('Name for this feed:', dflt) || '').trim();
@@ -1537,14 +1530,32 @@ button.chip{font-weight:500}
     loop: SVG(`<path d="M4 12a6 6 0 016-6h7M20 12a6 6 0 01-6 6H7" ${LINE}/><path d="M15 3l3 3-3 3M9 21l-3-3 3-3" ${LINE}/>`),
   };
 
+  const OPT_ICON = {
+    cols: SVG('<rect x="3" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="16" rx="1.2"/><rect x="16.4" y="4" width="4.6" height="16" rx="1.2"/>'),
+    wide: SVG(`<rect x="2.5" y="6.5" width="19" height="11" rx="2" ${LINE}/><path d="M7 12h10M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5" ${LINE}/>`),
+    nsfw: SVG(`<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" ${LINE}/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 4.5l15 15" ${LINE}/>`),
+    prev: SVG(`<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1" ${LINE}/>`),
+    autoall: SVG(`<rect x="3" y="4.5" width="18" height="15" rx="3" ${LINE}/><path d="M10 8.5v7l6-3.5z"/>`),
+    gauto: SVG(`<rect x="7.5" y="7.5" width="13.5" height="12" rx="2" ${LINE}/><path d="M4 15.5V6.5a2 2 0 012-2h10.5" ${LINE}/><path d="M12.5 10.5v6l4.5-3z"/>`),
+    gms: SVG(`<circle cx="12" cy="12" r="8.5" ${LINE}/><path d="M12 7.5V12l3 2" ${LINE}/>`),
+    ascroll: SVG(`<path d="M6.5 5.5 12 11l5.5-5.5M6.5 12.5 12 18l5.5-5.5" ${LINE}/>`),
+    saveFeed: SVG(`<path d="M7 4h10v16l-5-3.5L7 20z" ${LINE}/><path d="M12 7.5v5M9.5 10h5" ${LINE}/>`),
+    delFeed: SVG(`<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7" ${LINE}/>`),
+    refresh: SVG(`<path d="M20 12a8 8 0 11-2.3-5.6" ${LINE}/><path d="M20 4.5v4.5h-4.5" ${LINE}/>`),
+  };
+  for (const [id, svg] of Object.entries(OPT_ICON)) {
+    const n = $('#' + id), ic = el('span', 'ic');
+    setHTML(ic, svg);
+    if (n.tagName === 'BUTTON') n.append(ic); else n.closest('.chip').prepend(ic);
+  }
   const volPop = $('.volpop'), tbMute = $('#tbMute');
   function renderMute() {
     for (const id of ['#mute', '#tbMute']) {      // header button and lightbox toolbar button
       const b = $(id);
       const none = id === '#tbMute' && noSound();
-      if (id === '#mute') b.textContent = cfg.muted ? 'Muted' : 'Sound on';
+      setHTML(b, cfg.muted || none ? TB_ICON.muted : TB_ICON.sound);
+      if (id === '#mute') b.title = cfg.muted ? 'All videos are muted (click for sound)' : 'Sound is on for all videos (click to mute)';
       else {
-        setHTML(b, cfg.muted || none ? TB_ICON.muted : TB_ICON.sound);
         b.title = none ? 'This video has no sound' : (cfg.muted ? 'Unmute' : 'Mute') + ' (M). Hold and drag up or down for the volume.';
         volPop.style.setProperty('--vol', (cfg.muted ? 0 : cfg.volume) * 100 + '%');
       }
@@ -2422,21 +2433,6 @@ button.chip{font-weight:500}
     return { path: location.pathname.replace(/\/+$/, ''), query: new URLSearchParams(location.search) };
   }
 
-  // Accepts: full URL, "r/pics+aww", "pics+aww", "user/name/m/feed", "u/name", "search?q=cats"
-  function parseSource(input) {
-    let s = (input || '').trim();
-    if (/^https?:\/\//i.test(s)) {
-      try {
-        const u = new URL(s);
-        return { path: u.pathname.replace(/\/+$/, ''), query: u.searchParams };
-      } catch { return null; }
-    }
-    s = s.replace(/^\/+/, '').replace(/^u\//i, 'user/');
-    const [p, qs = ''] = s.split('?');
-    const path = /^[\w+-]+$/.test(p) && !/^(search|popular|all)$/i.test(p) ? 'r/' + p : p;
-    return { path: ('/' + path).replace(/\/+$/, ''), query: new URLSearchParams(qs) };
-  }
-
   function sourceString() {
     const q = new URLSearchParams(S.query);
     ['sort', 't', 'after', 'count', 'raw_json', 'limit'].forEach((k) => q.delete(k));
@@ -2924,6 +2920,21 @@ button.chip{font-weight:500}
     return v ? { muted: !!v.muted, volume: Math.round(v.volume * 100) / 100 } : null;
   }
 
+  // The page as a short label: r/pics, u/name, u/name/m/feed, "front page", a search.
+  function redditWhere() {
+    const p = S.path.split('/').filter(Boolean);
+    if (SORTS.includes(p[p.length - 1])) p.pop();
+    const few = (list) => { const a = list.split('+'); return a.length > 3 ? a.slice(0, 2).join('+') + ` +${a.length - 2} more` : list; };
+    let text;
+    if (!p.length) text = 'front page';
+    else if (p[0] === 'r' && p[1]) text = 'r/' + few(p[1]) + (p[2] === 'comments' ? ' › post' : p[2] ? ' › ' + p[2] : '');
+    else if ((p[0] === 'user' || p[0] === 'u') && p[1]) text = 'u/' + p[1] + (p[2] === 'm' && p[3] ? '/m/' + p[3] : p[2] ? ' › ' + p[2] : '');
+    else text = p.slice(0, 2).join('/');
+    const q = S.query.get('q');
+    if (q) text += ': ' + (q.length > 24 ? q.slice(0, 23) + '…' : q);
+    return { text, title: location.origin + S.path + '/' };
+  }
+
   SITES.reddit = {
     cls: 'reddit',
     referrer: 'no-referrer',
@@ -2937,6 +2948,7 @@ button.chip{font-weight:500}
     },
     fabHidden: () => false,
     sound: redditSound,
+    where: redditWhere,
     button: syncFab,
     start: syncFab,
   };

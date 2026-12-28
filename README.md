@@ -57,6 +57,15 @@ version. Install only one; if both are installed, only one runs on a page.
   you left off. The arrow next to it hides or shows the options; so does a double click
   on the bar. Hidden, the bar is a single line with the title, the sort and media-type
   menus, the item count and those two buttons.
+- The title bar shows which page the gallery is for, kept short: `r/pics`,
+  `u/name/m/feed`, "front page", or on other sites the domain and the last part of the
+  address. Hover it for the full address.
+- Links inside the gallery (r/…, u/…, a saved feed) are ordinary links: they go to that
+  page. It shows as the normal page unless you had put it in gallery view before, and
+  Back returns you to the gallery you came from.
+- The options are icons; hover one to see what it does. They are grouped as Grid,
+  Playback, Auto-play (gallery autoplay, its interval, autoscroll) and, on Reddit, Feeds
+  (your saved feeds, save, delete, reload).
 - The version is shown next to "Gallery" in the header and in the userscript menu. Click
   it in the header to check for a newer version right away; a short message says what
   was found.
