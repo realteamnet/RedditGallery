@@ -55,8 +55,9 @@ version. Install only one; if both are installed, only one runs on a page.
   moving to another browser or computer.
 - The **×** at the top right (or Esc) leaves the gallery and returns to the page where
   you left off. The arrow next to it hides or shows the options; so does a double click
-  on the bar. Hidden, the bar is a single line with the title, the sort and media-type
-  menus, the item count and those two buttons.
+  on the bar. Hidden, the bar is a single line with the title, the page, the item count
+  and those two buttons. The options are grouped: Feeds, Filter & sort (order, time range,
+  media type), Grid, Playback, Auto-play.
 - The title bar shows which page the gallery is for, kept short: `r/pics`,
   `u/name/m/feed`, "front page", or on other sites the domain and the last part of the
   address. Hover it for the full address.
@@ -70,6 +71,10 @@ version. Install only one; if both are installed, only one runs on a page.
   it in the header to check for a newer version right away; a short message says what
   was found.
 - The browser's Back button does not leave gallery view; exit the gallery first.
+- Only what is on screen runs: a tile with no pixel on screen plays no video and steps no
+  slideshow, and nothing plays behind the expanded view.
+- A tab that is not showing does nothing: videos pause, timers stop, nothing is loaded.
+  A tab opened in the background starts when you first look at it.
 - Gallery view is remembered per page: once opened, that page opens as a gallery from
   then on, until you exit it there. No page opens as a gallery unless you switched it on.
 
@@ -91,11 +96,13 @@ version. Install only one; if both are installed, only one runs on a page.
   to go back to the grid. The arrows show what a step does: a gold single arrow with a
   position ("2 / 5") stays inside the post's own pictures, a double arrow moves to another
   post. On a video a quick flick steps and a slower slide scrubs through it. Double click
-  or double tap a picture to zoom in on that spot, drag to pan, and triple click or click
-  beside the picture to zoom back out. Also Ctrl+wheel / pinch to zoom (up to 10×), seek
-  bar, loop, fit/fill, fullscreen. Videos have the gallery's own controls in a bar under
-  the video (play / pause, time, seek bar, fullscreen), the same in every browser; a click
-  on the video or Space also plays and pauses. On a tall screen the arrows move below a wide picture
+  or double tap a picture or video to zoom in on that spot, drag to pan, and triple click
+  or click beside it to zoom back out. Pinching with two fingers zooms the picture or
+  video itself, not the page. Also Ctrl+wheel to zoom (up to 10×), loop, fit/fill,
+  fullscreen. Videos have the gallery's own controls in a bar attached to the bottom edge
+  of the video (play / pause, time, seek bar, fullscreen), the same in every browser; a
+  click on the video or Space also plays and pauses. While zoomed in, that bar stays at
+  the bottom of the screen, above the post buttons. On a tall screen the arrows move below a wide picture
   instead of covering its sides.
 - Looks for a newer version at most every 15 minutes. When there is one, the Gallery
   button gets a red dot and jiggles a few times; point at it and choose **Update to …**

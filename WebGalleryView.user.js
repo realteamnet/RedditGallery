@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.9.2
+// @version      3.9.3
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it on (script menu); Reddit has full support (feeds, sorting, votes, comments).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js
@@ -529,7 +529,6 @@ button,select,input{font:inherit;color:inherit}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 96px 10px 16px;background:var(--panel);border-bottom:1px solid #2b2d32;box-shadow:0 1px 12px rgba(0,0,0,.25);position:relative;z-index:1}
 .bar-up header{padding-block:5px;min-height:42px;flex-wrap:nowrap}
 .bar-up .end{min-width:0}
-.bar-up header>.gr{flex-wrap:nowrap}
 .bar-up #count{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:0}
 .win{position:absolute;top:9px;right:12px;display:flex;gap:6px}
 .bar-up .win{top:5px}
@@ -575,6 +574,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 label.chip:has(>input[type=checkbox]){position:relative;padding-left:11px}
 label.chip>input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .chip .ic{display:inline-flex;flex:none;color:var(--mute);transition:color .15s}
+.chip .ic b{font-size:10px;font-weight:700;letter-spacing:.05em}
 .chip svg{display:block;width:17px;height:17px;fill:currentColor}
 .chip:hover .ic,button.chip:hover{color:var(--text)}
 button.chip{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;color:var(--mute)}
@@ -620,11 +620,12 @@ button.chip{font-weight:500}
 .status.err{color:#f0907a;cursor:pointer}
 .status.err:hover{text-decoration:underline}
 
-.lb{position:absolute;inset:0;z-index:2;background:#0c0c0e;display:none;flex-direction:column;overflow:hidden}
+.lb{position:absolute;inset:0;z-index:2;background:#0c0c0e;display:none;flex-direction:column;overflow:hidden;touch-action:pan-x pan-y}
 .amb{position:absolute;z-index:-1;inset:-12%;background:var(--amb,none) center/cover no-repeat;filter:blur(70px) saturate(1.6) brightness(.38);pointer-events:none}
 .amb::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(8,8,10,.55))}
 .lb.open{display:flex}
-.stage{position:relative;flex:1;min-height:0;display:flex;padding:8px 84px;overflow:auto;touch-action:manipulation}
+.app:has(.lb.open) .scroller{visibility:hidden}
+.stage{position:relative;flex:1;min-height:0;display:flex;padding:8px 84px;overflow:auto;touch-action:pan-x pan-y}
 .stage>img,.stage>video{margin:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 24px 70px rgba(0,0,0,.55);transform-origin:0 0}
 .stage.fit-width>img,.stage.fit-width>video{width:100%;height:auto;max-height:none}
 .stage.fit-actual>img,.stage.fit-actual>video{max-width:none;max-height:none}
@@ -660,9 +661,11 @@ button.chip{font-weight:500}
 .vfill{position:absolute;left:0;right:0;bottom:0;height:var(--vol,100%);border-radius:3px;background:var(--acc)}
 .vfill::after{content:"";position:absolute;left:50%;top:0;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .stage>video{cursor:pointer}
+.lb.vid .stage{padding-bottom:58px}
+.lb.vid .stage.fit-fill{padding-bottom:0}
 #ver{cursor:pointer}
 #ver:hover{color:var(--acc)}
-.vc{display:flex;align-items:center;gap:8px;width:min(900px,calc(100% - 24px));box-sizing:border-box;margin:6px auto 8px;padding:4px 6px;border-radius:999px;background:rgba(28,29,33,.72);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .25s}
+.vc{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:4px 6px;border-radius:999px;background:rgba(28,29,33,.94);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s}
 .vc .tbi{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border-color:transparent;background:transparent;color:#f3f1ec}
 .vc .tbi:hover{background:rgba(255,255,255,.14)}
 .vc .tbi svg{width:18px;height:18px;fill:currentColor}
@@ -670,9 +673,10 @@ button.chip{font-weight:500}
 .vseek{position:relative;flex:1;min-width:40px;height:26px;cursor:pointer;touch-action:none}
 .vseek::before,.vseek i{content:"";position:absolute;left:0;top:50%;height:5px;margin-top:-2.5px;border-radius:3px}
 .vseek::before{right:0;background:rgba(255,255,255,.16)}
-.vbuf{width:var(--buf,0%);background:rgba(255,255,255,.22)}
-.vpos{width:var(--pos,0%);background:var(--acc)}
-.vpos::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vbuf,.vpos{width:100%;transform-origin:0 50%;transform:scaleX(0)}
+.vbuf{background:rgba(255,255,255,.22)}
+.vpos{background:var(--acc)}
+.vseek .vknob{left:-7px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);will-change:transform}
 .vc.wait .vseek::before{background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.38),rgba(255,255,255,.12)) 0 0/200% 100%;animation:wg-wait 1s linear infinite}
 @keyframes wg-wait{to{background-position:-200% 0}}
 .lb.under .nav{top:var(--navy)}
@@ -772,7 +776,7 @@ button.chip{font-weight:500}
   .brand{flex:1 1 100%;min-height:32px;box-sizing:border-box;padding-right:82px}
   .bar-up header{padding-right:86px}
   .bar-up .brand{flex:0 0 auto;min-height:0;font-size:0;gap:0;padding-right:0}
-  .bar-up .brand small,.bar-up #where,.bar-up #count{display:none}
+  .bar-up .brand small,.bar-up #count{display:none}
   #where{max-width:none;flex:0 1 auto}
   .win{top:8px;right:8px}
   .bar-up .win{top:5px}
@@ -834,21 +838,6 @@ button.chip{font-weight:500}
 <div class="app">
   <header>
     <span class="brand keep"><i></i>Gallery<small id="ver"></small><span id="where"></span></span>
-    <div class="gr keep">
-      <select id="sort" class="rd" title="Sort">
-        <option value="">default order</option><option>hot</option><option>new</option>
-        <option>top</option><option>rising</option><option>controversial</option>
-      </select>
-      <select id="time" class="rd" title="Time range" hidden>
-        <option value="hour">past hour</option><option value="day">past day</option>
-        <option value="week">past week</option><option value="month">past month</option>
-        <option value="year">past year</option><option value="all">all time</option>
-      </select>
-      <select id="filter" title="Media type">
-        <option value="all">all media</option><option value="videos">videos</option>
-        <option value="animated">animated</option><option value="gifs">gifs</option><option value="pictures">pictures</option>
-      </select>
-    </div>
     <div class="end keep">
       <span id="count" class="dim"></span>
       <button id="update" class="primary" title="A newer version is available. Opens it so your userscript manager can install it." hidden></button>
@@ -858,11 +847,34 @@ button.chip{font-weight:500}
       <button id="close" class="icon" title="Exit gallery view and go back to the page (Esc)" aria-label="Exit gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="opts">
+      <div class="group rd">
+        <span class="gh">Feeds</span>
+        <select id="feeds" title="Go to one of your saved feeds"></select>
+        <button id="saveFeed" class="chip" title="Save this page as a feed" aria-label="Save this page as a feed"></button>
+        <button id="delFeed" class="chip" title="Delete the selected saved feed" aria-label="Delete the selected saved feed"></button>
+        <button id="refresh" class="chip" title="Reload the page (shift-click to fetch the listing again without reloading)" aria-label="Reload"></button>
+      </div>
+      <div class="group">
+        <span class="gh">Filter &amp; sort</span>
+        <select id="sort" class="rd" title="Sort">
+          <option value="">default order</option><option>hot</option><option>new</option>
+          <option>top</option><option>rising</option><option>controversial</option>
+        </select>
+        <select id="time" class="rd" title="Time range" hidden>
+          <option value="hour">past hour</option><option value="day">past day</option>
+          <option value="week">past week</option><option value="month">past month</option>
+          <option value="year">past year</option><option value="all">all time</option>
+        </select>
+        <select id="filter" title="Media type">
+          <option value="all">all media</option><option value="videos">videos</option>
+          <option value="animated">animated</option><option value="gifs">gifs</option><option value="pictures">pictures</option>
+        </select>
+      </div>
       <div class="group">
         <span class="gh">Grid</span>
         <label class="chip" title="Number of columns"><select id="cols" aria-label="Number of columns"></select></label>
         <label class="chip" title="Widen landscape items: let wide pictures span several columns"><input id="wide" type="checkbox" aria-label="Widen landscape items"></label>
-        <label class="chip rd" title="Blur NSFW posts until you point at them"><input id="nsfw" type="checkbox" aria-label="Blur NSFW"></label>
+        <label class="chip rd" title="Blur NSFW posts until you point at them (lit = blurred)"><input id="nsfw" type="checkbox" aria-label="Blur NSFW"></label>
         <label class="chip rd" title="Link previews: include link posts that only have a preview picture"><input id="prev" type="checkbox" aria-label="Link previews"></label>
       </div>
       <div class="group">
@@ -880,13 +892,6 @@ button.chip{font-weight:500}
             <option value="120">fast</option><option value="240">faster</option>
           </select>
         </label>
-      </div>
-      <div class="group rd">
-        <span class="gh">Feeds</span>
-        <select id="feeds" title="Go to one of your saved feeds"></select>
-        <button id="saveFeed" class="chip" title="Save this page as a feed" aria-label="Save this page as a feed"></button>
-        <button id="delFeed" class="chip" title="Delete the selected saved feed" aria-label="Delete the selected saved feed"></button>
-        <button id="refresh" class="chip" title="Reload the page (shift-click to fetch the listing again without reloading)" aria-label="Reload"></button>
       </div>
     </div>
   </header>
@@ -928,7 +933,7 @@ button.chip{font-weight:500}
     <div class="vc vo">
       <button id="vcPlay" class="tbi"></button>
       <span id="vcNow" class="vt">0:00</span>
-      <div class="vseek" role="slider" aria-label="Position in the video"><i class="vbuf"></i><i class="vpos"></i></div>
+      <div class="vseek" role="slider" aria-label="Position in the video"><i class="vbuf"></i><i class="vpos"></i><i class="vknob"></i></div>
       <span id="vcDur" class="vt">0:00</span>
       <button id="vcFull" class="tbi" title="Fullscreen (F)"></button>
     </div>
@@ -1298,9 +1303,27 @@ button.chip{font-weight:500}
     }
   }
 
+  // A tab that is not showing does nothing: no playing video, no timers, no requests.
+  // Everything picks up where it was when the tab is shown again.
+  let bgPaused = null;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) S.tiles.forEach((t) => t.el._stop?.());
-    else syncAutoplay();
+    if (document.hidden) {
+      S.tiles.forEach((t) => t.el._stop?.());
+      const v = lb.classList.contains('open') && lbVideo();
+      bgPaused = v && !v.paused ? v : null;
+      bgPaused?.pause();
+      clearInterval(galleryTimer);
+      galleryTimer = null;
+      clearInterval(navTimer);
+      navTimer = null;
+      return;
+    }
+    syncAutoplay();
+    if (bgPaused && bgPaused === lbVideo()) startVideo(bgPaused);
+    bgPaused = null;
+    restartGalleryTimer();
+    navWatchStart();
+    maybeFill(false);
   });
 
   // Stepping a multi-image tile by hand stops its own slideshow, so the picture you chose
@@ -1316,7 +1339,7 @@ button.chip{font-weight:500}
   function restartGalleryTimer() {
     clearInterval(galleryTimer);
     galleryTimer = null;
-    if (!cfg.galleryAuto || !(cfg.galleryMs >= 200)) return;
+    if (document.hidden || !cfg.galleryAuto || !(cfg.galleryMs >= 200)) return;
     galleryTimer = setInterval(() => {
       if (!app.classList.contains('open') || lb.classList.contains('open')) return;
       for (const t of S.tiles) {
@@ -1509,7 +1532,7 @@ button.chip{font-weight:500}
   }
 
   function maybeFill(auto) {
-    if (S.loading || S.done || !app.classList.contains('open')) return;
+    if (S.loading || S.done || document.hidden || !app.classList.contains('open')) return;
     if (auto && (S.emptyStreak >= 5 || statusEl.classList.contains('err'))) return;
     const remaining = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
     if (remaining < Math.max(1200, scroller.clientHeight * 1.5)) loadMore();
@@ -1663,7 +1686,7 @@ button.chip{font-weight:500}
   const OPT_ICON = {
     cols: SVG('<rect x="3" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="16" rx="1.2"/><rect x="16.4" y="4" width="4.6" height="16" rx="1.2"/>'),
     wide: SVG(`<rect x="2.5" y="6.5" width="19" height="11" rx="2" ${LINE}/><path d="M7 12h10M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5" ${LINE}/>`),
-    nsfw: SVG(`<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" ${LINE}/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 4.5l15 15" ${LINE}/>`),
+    nsfw: '<b>NSFW</b>',                                // a word: no icon says this better
     prev: SVG(`<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1" ${LINE}/>`),
     autoall: SVG(`<rect x="3" y="4.5" width="18" height="15" rx="3" ${LINE}/><path d="M10 8.5v7l6-3.5z"/>`),
     gauto: SVG(`<rect x="7.5" y="7.5" width="13.5" height="12" rx="2" ${LINE}/><path d="M4 15.5V6.5a2 2 0 012-2h10.5" ${LINE}/><path d="M12.5 10.5v6l4.5-3z"/>`),
@@ -1964,12 +1987,35 @@ button.chip{font-weight:500}
   // there is free room below it (a landscape picture on a portrait screen), they go under
   // the media instead. Offsets, not client rectangles: those move with the slide animation
   // and the zoom.
+  // The video's control bar hangs on the bottom edge of the video, as wide as the video.
+  // While zoomed the video no longer has a visible bottom edge, so the bar docks along the
+  // bottom of the stage (just above the post buttons) until the zoom is undone.
+  function placeVc() {
+    const v = lbVideo();
+    if (!v) return 0;
+    const h = vc.offsetHeight || 44, lo = stage.offsetLeft + 12, hi = stage.offsetLeft + stage.offsetWidth - 12;
+    const floor = stage.offsetTop + stage.offsetHeight - h - 6;
+    let w = Math.min(900, hi - lo), cx = (lo + hi) / 2, top = floor;
+    if (v.offsetWidth && !stage.classList.contains('zoomed')) {
+      w = clamp(v.offsetWidth, Math.min(320, hi - lo), hi - lo);
+      cx = stage.offsetLeft + v.offsetLeft + v.offsetWidth / 2;
+      top = Math.min(stage.offsetTop + v.offsetTop + v.offsetHeight + 6, floor);
+    }
+    seekW = 0;                                        // its track may have a new width
+    seekPx = -1;
+    vc.style.width = w + 'px';
+    vc.style.left = clamp(cx - w / 2, lo, Math.max(lo, hi - w)) + 'px';
+    vc.style.top = top + 'px';
+    return h + 6;
+  }
+
   function placeNav() {
     const m = media(), p = $('.prev'), n = $('.next');
+    const barH = placeVc();
     let under = false;
     if (m && m.offsetWidth && !stage.classList.contains('zoomed')) {
       const left = stage.offsetLeft + m.offsetLeft, right = left + m.offsetWidth;
-      const bottom = stage.offsetTop + m.offsetTop + m.offsetHeight;
+      const bottom = stage.offsetTop + m.offsetTop + m.offsetHeight + barH;
       const covered = left < p.offsetLeft + p.offsetWidth + 4 || right > n.offsetLeft - 4;
       const room = stage.offsetTop + stage.offsetHeight - bottom;
       under = covered && room >= n.offsetHeight + 36;   // the button, its "2 / 5" label and some air
@@ -2091,10 +2137,12 @@ button.chip{font-weight:500}
       }, { once: true });
     }
     vc.classList.remove('wait');
+    vcFresh();
     if (item.type === 'video') { startVideo(m); vcLoop(); }
     // The grid may only have had a still or a short clip of this item.
     site.full?.(item)?.then((changed) => { if (changed && S.slides[lbIdx]?.item === item) showSlide(lbIdx); });
     lb.querySelectorAll('.vo').forEach((n) => { n.hidden = item.type !== 'video'; });   // video-only controls
+    lb.classList.toggle('vid', item.type === 'video');   // leaves room under a video for its bar
     renderMute();                                     // greyed out when this video is known to be silent
     if (noSound()) showVol(false);
     renderNav();
@@ -2139,7 +2187,7 @@ button.chip{font-weight:500}
   // Clicking any empty space around the media goes back to the grid: the area the media
   // sits in, and the gaps beside the post buttons underneath it.
   const backdrop = (t) => t === stage || t === lb;   // the blurred .amb layer takes no clicks, so it counts as lb
-  // On a picture: a double click / double tap zooms in on that spot (dragging then pans), a
+  // On a picture or a video: a double click / double tap zooms in on that spot (dragging then pans), a
   // third one, or a click beside the picture, goes back to the whole picture. Taps are
   // counted here because not every browser counts them for touch. While zoomed the stage
   // holds the pointer, so the click is reported on the stage: go by where it landed.
@@ -2150,11 +2198,13 @@ button.chip{font-weight:500}
     const r = m && (t === m || t === stage) ? m.getBoundingClientRect() : null;
     const onMedia = !!r && (t === m || (r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom));
     if (onMedia) {
-      if (m.tagName !== 'IMG') { if (t === m) togglePlay(); return; }
+      const video = m.tagName === 'VIDEO';
       taps = e.timeStamp - tapAt < 400 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30 ? taps + 1 : 1;
       tapAt = e.timeStamp; tapX = e.clientX; tapY = e.clientY;
-      if (taps === 2 && zoom === 1) zoomAt(DOUBLE_ZOOM, e.clientX, e.clientY);
+      // On a video the first tap has already played / paused it: the second takes that back.
+      if (taps === 2) { if (video) togglePlay(); if (zoom === 1) zoomAt(DOUBLE_ZOOM, e.clientX, e.clientY); }
       else if (taps >= 3) { taps = 0; resetZoom(); }
+      else if (video && taps === 1) togglePlay();
       return;
     }
     taps = 0;
@@ -2263,7 +2313,9 @@ button.chip{font-weight:500}
   function drawZoom() {
     const m = media();
     if (m) m.style.transform = zoom === 1 ? '' : `translate(${panX}px,${panY}px) scale(${zoom})`;
+    const was = stage.classList.contains('zoomed');
     stage.classList.toggle('zoomed', zoom !== 1);
+    if (was !== (zoom !== 1)) placeVc();              // docks while zoomed, back under the video after
   }
 
   function resetZoom() {
@@ -2301,31 +2353,52 @@ button.chip{font-weight:500}
     const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
     return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(t % 60).padStart(2, '0');
   };
-  const say = (n, text) => { if (n.textContent !== text) n.textContent = text; };
-  let vcRaf = 0, vcShown = null, vcDrag = false;
+  // This runs on every frame while a video plays, on phones too, so it must cost next to
+  // nothing: the DOM is touched only when the position has moved by a whole pixel, and then
+  // only through transforms (no layout, no repaint of the bar). The track width is read
+  // once per placement, not per frame.
+  const vcPlay = $('#vcPlay'), vcNow = $('#vcNow'), vcDur = $('#vcDur'), vpos = $('.vpos'), vbuf = $('.vbuf'), vknob = $('.vknob');
+  let vcRaf = 0, vcShown = null, vcDrag = false, seekW = 0, seekPx = -1, nowS = -1, durS = -1;
+  const vcFresh = () => { seekW = 0; seekPx = nowS = durS = -1; vcShown = null; };
+  const durOf = (v) => (Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0);
   function renderVc() {
     const v = lbVideo();
     if (!v) return;
-    const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
-    const paused = v.paused || v.ended;
+    const d = durOf(v), paused = v.paused || v.ended;
     if (vcShown !== paused) {
       vcShown = paused;
-      setHTML($('#vcPlay'), paused ? VC_ICON.play : VC_ICON.pause);
-      $('#vcPlay').title = (paused ? 'Play' : 'Pause') + ' (Space, or click the video)';
+      setHTML(vcPlay, paused ? VC_ICON.play : VC_ICON.pause);
+      vcPlay.title = (paused ? 'Play' : 'Pause') + ' (Space, or click the video)';
     }
+    if (!seekW) seekW = vseek.offsetWidth;
+    const px = d ? Math.round(Math.min(1, v.currentTime / d) * seekW) : 0;
+    if (px !== seekPx) {
+      seekPx = px;
+      vpos.style.transform = `scaleX(${seekW ? px / seekW : 0})`;
+      vknob.style.transform = `translateX(${px}px)`;
+    }
+    const now = v.currentTime | 0, dur = d | 0;
+    if (now !== nowS) { nowS = now; vcNow.textContent = clock(now); }
+    if (dur !== durS) { durS = dur; vcDur.textContent = clock(dur); }
+  }
+  function renderBuf() {
+    const v = lbVideo();
+    if (!v) return;
+    const d = durOf(v);
     let buf = 0;
     try { for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= v.currentTime + 0.5) buf = Math.max(buf, v.buffered.end(i)); } catch { /* not readable yet */ }
-    vseek.style.setProperty('--pos', (d ? Math.min(100, v.currentTime / d * 100) : 0) + '%');
-    vseek.style.setProperty('--buf', (d ? Math.min(100, buf / d * 100) : 0) + '%');
-    say($('#vcNow'), clock(v.currentTime));
-    say($('#vcDur'), clock(d));
+    vbuf.style.transform = `scaleX(${d ? Math.min(1, buf / d) : 0})`;
   }
-  // Media events come a few times a second at best; while it plays the bar follows every frame.
-  function vcLoop() {
-    cancelAnimationFrame(vcRaf);
+  function vcTick() {
     const v = lbVideo();
     renderVc();
-    if (v && !v.paused && lb.classList.contains('open') && !document.hidden) vcRaf = requestAnimationFrame(vcLoop);
+    vcRaf = v && !v.paused && lb.classList.contains('open') && !document.hidden ? requestAnimationFrame(vcTick) : 0;
+  }
+  // From media events (a few a second at most): the buffer mark, and (re)start the frame loop.
+  function vcLoop() {
+    cancelAnimationFrame(vcRaf);
+    renderBuf();
+    vcTick();
   }
   function togglePlay() {
     const v = lbVideo();
@@ -2374,16 +2447,47 @@ button.chip{font-weight:500}
     wheelSum = 0;
   }, { passive: false });
 
+  // Two fingers zoom the media, not the page (touch-action on .lb keeps the browser's own
+  // pinch out). The spot between the fingers stays put and follows them.
+  let pinch = null;
+  const span = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) || 1;
+  const mid = (e) => [(e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2];
+  lb.addEventListener('touchstart', (e) => {
+    const t = e.composedPath()[0];
+    if (e.touches.length !== 2 || !media() || !(t === stage || stage.contains(t))) { pinch = null; return; }
+    const [x, y] = mid(e);
+    pinch = { d: span(e), z: zoom, x, y };
+    drag = null;
+    stage.classList.remove('panning');
+    lb.addEventListener('touchmove', pinchMove, { passive: false });
+  }, { passive: true });
+  // Not passive (it has to stop the page from scrolling), so it is attached only while two
+  // fingers are down: ordinary one-finger scrolling here is never held up by it.
+  function pinchMove(e) {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const [x, y] = mid(e);
+    zoomAt(pinch.z * span(e) / pinch.d, x, y);
+    if (zoom !== 1) { panX += x - pinch.x; panY += y - pinch.y; drawZoom(); }
+    pinch.x = x; pinch.y = y;
+  }
+  for (const ev of ['touchend', 'touchcancel']) lb.addEventListener(ev, (e) => {
+    if (e.touches.length >= 2) return;
+    pinch = null;
+    lb.removeEventListener('touchmove', pinchMove);
+  }, { passive: true });
+  lb.addEventListener('gesturestart', (e) => e.preventDefault());   // Safari's own page pinch
+
   lb.addEventListener('pointerdown', () => { panned = false; }, true);   // a drag with no click after it
   stage.addEventListener('pointerdown', (e) => {
-    if (zoom === 1 || e.button) return;
+    if (zoom === 1 || e.button || pinch) return;
     e.preventDefault();
     drag = { x: e.clientX - panX, y: e.clientY - panY, sx: e.clientX, sy: e.clientY };
     stage.classList.add('panning');
     try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   });
   stage.addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag || pinch) return;
     panX = e.clientX - drag.x;
     panY = e.clientY - drag.y;
     drawZoom();
@@ -3294,7 +3398,12 @@ button.chip{font-weight:500}
   const wantGallery = () => tabPages.has(pageKey()) || pageMem.has(memKey());
 
   // Reddit navigates without reloading, so watch for URL changes (including Back/Forward).
-  let lastHref = location.href, lastKey = pageKey();
+  let lastHref = location.href, lastKey = pageKey(), navTimer = null;
+  function navWatchStart() {
+    if (navTimer || document.hidden) return;
+    navCheck();                                       // whatever happened while the tab was away
+    navTimer = setInterval(navCheck, 600);
+  }
   function navCheck() {
     if (location.href === lastHref) return;
     lastHref = location.href;
@@ -3306,7 +3415,7 @@ button.chip{font-weight:500}
     else if (isOpen && keyChanged) hideGallery();    // went Back/Forward to a page that isn't in gallery mode
     site.button(true, true);                         // the site may have rebuilt the place its button lives in
   }
-  setInterval(navCheck, 600);
+  navWatchStart();
   addEventListener('popstate', () => {               // Back/Forward: no need to wait for the poll
     // One step back from an open gallery is still the same page: stay in the gallery.
     // A jump to another page (history menu) is a real navigation and goes through navCheck.
@@ -3408,6 +3517,7 @@ button.chip{font-weight:500}
   // Left behind by the 3.0-3.4 loader, which kept a copy of the whole script in storage.
   if (store.get('loader.code', '')) { store.set('loader.code', ''); store.set('shim2', ''); }
   if (!enabled) return;
+  const boot = () => {
   if (REDDIT) { start(); return; }
   // <web>
   let justOn = false;
@@ -3439,4 +3549,11 @@ button.chip{font-weight:500}
   setTimeout(look, 4000);                            // lazy pages fill in late
   addEventListener('popstate', () => setTimeout(look, 1500));
   // </web>
+  };
+  // A tab opened in the background waits until it is looked at.
+  if (!document.hidden) boot();
+  else {
+    const shown = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', shown); if (!gallery) boot(); };
+    document.addEventListener('visibilitychange', shown);
+  }
 })();
