@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.9.9
+// @version      3.9.10
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it on (script menu); Reddit has full support (feeds, sorting, votes, comments).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js
@@ -302,14 +302,21 @@
     return false;
   };
 
-  // Always a new tab, so the page (and an open gallery) stays where it is. The manager's
-  // own call comes first: window.open from a script can be blocked or reuse the tab.
+  // The update address is opened in this tab. A script manager takes a .user.js address
+  // over and shows its install page in a tab of its own, so this page stays; opening a new
+  // tab here as well left an empty one behind to close. Coming back to this tab after the
+  // install reloads it once, so the new version is the one running.
+  let updateAsked = false;
   function openUpdate() {
-    try { if (typeof GM_openInTab === 'function') { GM_openInTab(UPDATE_URL, { active: true, insert: true }); return; } } catch { /* next */ }
-    try { if (window.open(UPDATE_URL, '_blank', 'noopener')) return; } catch { /* next */ }
-    const a = el('a');
-    a.href = UPDATE_URL; a.target = '_blank'; a.rel = 'noopener';
-    root.append(a); a.click(); a.remove();
+    if (!updateAsked) {
+      updateAsked = true;
+      let away = false;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) away = true;
+        else if (away) location.reload();
+      });
+    }
+    location.assign(UPDATE_URL);
   }
 
   // A newer version is shown on the Gallery button (a dot, a short jiggle, and an "Update"
@@ -674,12 +681,12 @@ button.chip{font-weight:500}
 .status.err{color:#f0907a;cursor:pointer}
 .status.err:hover{text-decoration:underline}
 
-.lb{position:absolute;inset:0;z-index:2;background:#0c0c0e;display:none;flex-direction:column;overflow:hidden;touch-action:pan-x pan-y}
+.lb{position:absolute;inset:0;z-index:2;background:var(--bg);display:none;flex-direction:column;overflow:hidden;touch-action:pan-x pan-y}
 .amb{position:absolute;z-index:-1;inset:-12%;background:var(--amb,none) center/cover no-repeat;filter:blur(70px) saturate(1.6) brightness(.38);pointer-events:none}
 .amb::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(8,8,10,.55))}
 .lb.open{display:flex}
 .app:has(.lb.open) .scroller{visibility:hidden}
-.stage{position:relative;flex:1;min-height:0;display:flex;padding:8px 84px;overflow:auto;touch-action:pan-x pan-y}
+.stage{position:relative;flex:1;min-height:0;display:flex;padding:8px 12px 58px;overflow:auto;touch-action:pan-x pan-y}
 .stage>img,.stage>video{margin:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 24px 70px rgba(0,0,0,.55);transform-origin:0 0}
 .stage.fit-width>img,.stage.fit-width>video{width:100%;height:auto;max-height:none}
 .stage.fit-actual>img,.stage.fit-actual>video{max-width:none;max-height:none}
@@ -700,29 +707,27 @@ button.chip{font-weight:500}
 @keyframes rg-out-prev{to{translate:60vw 0;opacity:0}}
 .toolbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 12px;padding:14px 172px 10px 16px}
 .toolbar .group{flex-wrap:nowrap}
-.toolbar select,.toolbar button{height:34px;border-color:#2e3036;background-color:#232428}
+.toolbar select,.toolbar button{height:32px;border-color:var(--line);background-color:var(--ctl)}
 .toolbar select{border-radius:999px;padding-left:14px}
-.toolbar select:hover,.toolbar button:hover{background-color:rgba(255,255,255,.14)}
-.toolbar .tbi{width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#cfccc6}
+.toolbar select:hover,.toolbar button:hover{background-color:var(--ctl-h)}
+.toolbar .tbi{width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#cfccc6}
 .toolbar .tbi svg,.lbclose svg{width:18px;height:18px;fill:currentColor}
 .toolbar .tbi.on{color:var(--acc);background:rgba(233,180,76,.14);border-color:rgba(233,180,76,.35);font-weight:400}
 .toolbar .tbi.on:hover{background:rgba(233,180,76,.22)}
 .toolbar .tbi.none,.toolbar .tbi.none:hover{opacity:.35;cursor:not-allowed;background-color:rgba(255,255,255,.04);color:#cfccc6}
 .volw{position:relative;display:inline-flex}
 #tbMute{touch-action:none}
-.volpop{position:absolute;z-index:6;bottom:calc(100% + 10px);left:50%;translate:-50% 0;width:38px;height:138px;padding:14px 0;box-sizing:border-box;display:flex;justify-content:center;border-radius:999px;background:rgba(28,29,33,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.5);touch-action:none;cursor:ns-resize}
+.volpop{position:absolute;z-index:6;bottom:calc(100% + 10px);left:50%;translate:-50% 0;width:38px;height:138px;padding:14px 0;box-sizing:border-box;display:flex;justify-content:center;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5);touch-action:none;cursor:ns-resize}
 .vtrack{position:relative;width:6px;height:100%;border-radius:3px;background:rgba(255,255,255,.16)}
 .vfill{position:absolute;left:0;right:0;bottom:0;height:var(--vol,100%);border-radius:3px;background:var(--acc)}
 .vfill::after{content:"";position:absolute;left:50%;top:0;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .stage>video{cursor:pointer;border-radius:0;box-shadow:none}
 .lb.vid .amb{display:none}
-.lb.vid .stage{padding-bottom:58px}
-.lb.vid .stage.fit-fill{padding-bottom:0}
 #ver{cursor:pointer}
 #ver:hover{color:var(--acc)}
-.vc{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:4px 6px;border-radius:999px;background:#1c1d21;border:1px solid #2e3036;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.vc{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:4px 6px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .vc .tbi{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border-color:transparent;background:transparent;color:#f3f1ec}
-.vc .tbi:hover{background:rgba(255,255,255,.14)}
+.vc .tbi:hover{background:var(--ctl-h)}
 .vc .tbi.none,.vc .tbi.none:hover{opacity:.35;cursor:not-allowed;background:transparent}
 .vc .tbi svg{width:18px;height:18px;fill:currentColor}
 .vt{flex:none;min-width:36px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}
@@ -735,7 +740,6 @@ button.chip{font-weight:500}
 .vseek .vknob{left:-7px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);will-change:transform}
 .vc.wait .vseek::before{background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.38),rgba(255,255,255,.12)) 0 0/200% 100%;animation:wg-wait 1s linear infinite}
 @keyframes wg-wait{to{background-position:-200% 0}}
-.lb.under .nav{top:var(--navy)}
 .toolbar .lbclose{position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:0 16px 0 13px;font-weight:600}
 .lbclose svg{width:15px;height:15px}
 .cap{flex:1 1 260px;min-width:0;text-align:left;font-size:12.5px;color:var(--mute);overflow:hidden}
@@ -746,33 +750,32 @@ button.chip{font-weight:500}
 .cap .row{margin-top:3px}
 .cap .row>*{color:var(--mute);font-weight:400}
 .cap .row>*+*::before{content:"·";display:inline-block;margin:0 8px;color:#4c4f55}
-.nav{position:absolute;z-index:1;top:50%;transform:translateY(-50%);width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #33353b;background:#1c1d21;color:#f3f1ec;cursor:pointer}
+.nav{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid transparent;background:transparent;color:#f3f1ec;cursor:pointer}
+.vc .nav svg{width:20px;height:20px}
+#vcInfo{flex:1;min-width:0;color:var(--text)}
+.lb.vid #vcInfo{display:none}
 .nav svg,.tnav svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .prev svg,.tprev svg{transform:scaleX(-1)}
-.c2,.nav.two .c1{display:none}
-.nav.two .c2{display:inline}
-.nav:hover{background:#2c2e34}
-.prev{left:16px}.next{right:16px}
-.nav.in{border-color:rgba(233,180,76,.55);color:var(--acc)}
-.nav.in::after{content:attr(data-n);position:absolute;top:100%;margin-top:7px;font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1;white-space:nowrap;color:var(--acc);text-shadow:0 1px 3px rgba(0,0,0,.8)}
-.nav.end,.nav.end:hover{opacity:.2;background:rgba(255,255,255,.06);cursor:default}
+.nav:hover{background:var(--ctl-h)}
+.nav.step{color:var(--acc)}
+.nav.end,.nav.end:hover{opacity:.25;background:transparent;cursor:default}
 .toolbar,.cap,.nav{transition:opacity .25s,background .15s}
 .lb.idle{cursor:none}
 .lb.idle .toolbar,.lb.idle .postbar,.lb.idle .vc,.lb.idle .cap,.lb.idle .nav{opacity:0;pointer-events:none}
 .sep{width:1px;height:22px;align-self:center;background:var(--line)}
-.postbar{position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:calc(100% - 24px);margin:6px auto 16px;padding:5px;border-radius:999px;background:#1c1d21;border:1px solid #2e3036;transition:opacity .25s}
+.postbar{position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:calc(100% - 24px);margin:6px auto 16px;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s}
 .acts,.menu{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 .menu{padding-left:6px;margin-left:2px;border-left:1px solid rgba(255,255,255,.1)}
 .menu .pa{width:36px;padding:0;justify-content:center}
 .menu .pa .t{display:none}
 .pa{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:999px;background:transparent;border:1px solid transparent;color:#b4b6bc;transition:background .15s,color .15s,border-color .15s}
-.pa:hover,.pa:focus-visible{color:var(--text);background:rgba(255,255,255,.1)}
+.pa:hover,.pa:focus-visible{color:var(--text);background:var(--ctl-h)}
 .pa svg{width:16px;height:16px;display:block;fill:currentColor}
 .pa .t{white-space:nowrap;font-size:12.5px}
 .pa.on{color:var(--acc);border-color:rgba(233,180,76,.35);background:rgba(233,180,76,.1)}
 .pa.down.on{color:#7fb2f0;border-color:rgba(127,178,240,.35);background:rgba(127,178,240,.1)}
 .pa.busy{opacity:.6}
-.votes{display:inline-flex;align-items:center;margin-right:2px;border-radius:999px;background:rgba(255,255,255,.07)}
+.votes{display:inline-flex;align-items:center;margin-right:2px;border-radius:999px;background:var(--ctl)}
 .votes .pa{padding:0 10px;border:0}
 .votes .pa .t{display:none}
 .votes .pa.on{background:transparent}
@@ -786,7 +789,6 @@ button.chip{font-weight:500}
 .tile .meta .awards img{position:static;width:14px;height:14px;transform:none;filter:none;transition:none}
 .meta .awards span{margin:0 0 0 2px}
 .lb.cmt{padding-right:min(440px,42vw)}
-.lb.cmt .next{right:calc(min(440px,42vw) + 16px)}
 .cmts{position:absolute;z-index:3;top:0;right:0;bottom:0;width:min(440px,42vw);display:flex;flex-direction:column;background:var(--panel);border-left:1px solid #2b2d32;box-shadow:-12px 0 40px rgba(0,0,0,.45);animation:rg-drawer .22s ease-out}
 @keyframes rg-drawer{from{translate:40px 0;opacity:0}}
 .cmh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #2b2d32}
@@ -839,10 +841,11 @@ button.chip{font-weight:500}
   .end{margin-left:0}
   .opts{gap:8px 14px}
   .scroller{padding:6px}
-  .stage{padding:4px 8px}
-  .nav{width:40px;height:40px}
-  .nav svg{width:22px;height:22px}
-  .prev{left:6px}.next{right:6px}
+  .stage{padding:4px 8px 58px}
+  .vc{gap:3px}.vt{min-width:30px}
+  .vc.four .nav,.vc.four .tbi{width:30px}
+  .lb.vid .vc.four #vcNow{display:none}
+  .stage.fit-fill{padding:0}
   .pa .t{display:none}
   .pa{width:36px;padding:0;justify-content:center}
   .votes .pa{width:auto;padding:0 10px}
@@ -984,16 +987,19 @@ button.chip{font-weight:500}
       <input id="reportText" type="text" placeholder="More detail (optional)" spellcheck="false">
       <div class="buttons"><button id="reportCancel">Cancel</button><button id="reportSend">Send report</button></div>
     </div>
-    <button class="nav prev" title="Previous (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="c1" d="M9.5 5 16.5 12l-7 7"/><path class="c2" d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
     <div class="stage"></div>
-    <button class="nav next" title="Next (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="c1" d="M9.5 5 16.5 12l-7 7"/><path class="c2" d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
-    <div class="vc vo">
-      <button id="vcPlay" class="tbi"></button>
-      <span id="vcNow" class="vt">0:00</span>
-      <div class="vseek" role="slider" aria-label="Position in the video"><i class="vbuf"></i><i class="vpos"></i><i class="vknob"></i></div>
-      <span id="vcDur" class="vt">0:00</span>
-      <span class="volw"><button id="tbMute" class="tbi" title="Mute or unmute (M)"></button><div class="volpop" hidden><div class="vtrack"><div class="vfill"></div></div></div></span>
+    <div class="vc">
+      <button class="nav prev jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
+      <button class="nav prev step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16.5 12l-7 7"/></svg></button>
+      <button id="vcPlay" class="tbi vo"></button>
+      <span id="vcNow" class="vt vo">0:00</span>
+      <span id="vcInfo" class="vt"></span>
+      <div class="vseek vo" role="slider" aria-label="Position in the video"><i class="vbuf"></i><i class="vpos"></i><i class="vknob"></i></div>
+      <span id="vcDur" class="vt vo">0:00</span>
+      <span class="volw vo"><button id="tbMute" class="tbi" title="Mute or unmute (M)"></button><div class="volpop" hidden><div class="vtrack"><div class="vfill"></div></div></div></span>
       <button id="vcFull" class="tbi" title="Fullscreen (F)"></button>
+      <button class="nav next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16.5 12l-7 7"/></svg></button>
+      <button class="nav next jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
     </div>
     <div class="postbar rd"><span class="acts"></span><span class="menu"></span></div>
     <aside class="cmts rd" id="cmts" hidden>
@@ -2066,7 +2072,7 @@ button.chip{font-weight:500}
   // video. While zoomed the video no longer has a visible bottom edge, so the bar floats
   // along the bottom of the stage (just above the post buttons) until the zoom is undone.
   function placeVc() {
-    const v = lbVideo();
+    const v = media();
     if (!v) return 0;
     const h = vc.offsetHeight || 44, lo = stage.offsetLeft + 12, hi = stage.offsetLeft + stage.offsetWidth - 12;
     const floor = stage.offsetTop + stage.offsetHeight - h - 6;
@@ -2084,20 +2090,7 @@ button.chip{font-weight:500}
     return h + 6;
   }
 
-  function placeNav() {
-    const m = media(), p = $('.prev'), n = $('.next');
-    const barH = placeVc();
-    let under = false;
-    if (m && m.offsetWidth && !stage.classList.contains('zoomed')) {
-      const left = stage.offsetLeft + m.offsetLeft, right = left + m.offsetWidth;
-      const bottom = stage.offsetTop + m.offsetTop + m.offsetHeight + barH;
-      const covered = left < p.offsetLeft + p.offsetWidth + 4 || right > n.offsetLeft - 4;
-      const room = stage.offsetTop + stage.offsetHeight - bottom;
-      under = covered && room >= n.offsetHeight + 36;   // the button, its "2 / 5" label and some air
-      if (under) lb.style.setProperty('--navy', bottom + 10 + n.offsetHeight / 2 + 'px');
-    } else if (m && stage.classList.contains('zoomed')) return;   // leave them where they are
-    lb.classList.toggle('under', under);
-  }
+  const placeNav = () => { placeVc(); };
   const navWatch = new ResizeObserver(placeNav);
 
   function clearStage() {
@@ -2157,14 +2150,19 @@ button.chip{font-weight:500}
   function renderNav() {
     const cur = S.slides[lbIdx];
     if (!cur) return;
-    for (const [sel, d, word, key] of [['.prev', -1, 'Previous', '←'], ['.next', 1, 'Next', '→']]) {
-      const b = $(sel), to = S.slides[lbIdx + d], same = !!to && to.post === cur.post;
-      b.classList.toggle('two', !!to && !same);        // a double chevron: on to another post
-      b.classList.toggle('in', same);
-      b.classList.toggle('end', !to);
-      b.dataset.n = same ? `${to.pos + 1} / ${to.count}` : '';
-      b.title = !to ? `No ${word.toLowerCase()} item` : `${word} ${same ? 'item in this post' : 'post'} (${key})`;
+    // Double chevrons go to the previous / next post. A post with several items also has
+    // single chevrons that walk its items and wrap round at either end.
+    const many = cur.count > 1;
+    vc.classList.toggle('four', many);
+    for (const [side, d, word] of [['.prev', -1, 'Previous'], ['.next', 1, 'Next']]) {
+      const jump = $(side + '.jump'), step = $(side + '.step');
+      const to = d < 0 ? cur.first - 1 : cur.first + cur.count;
+      jump.classList.toggle('end', !S.slides[to]);
+      jump.title = S.slides[to] ? `${word} post` : `No ${word.toLowerCase()} post`;
+      step.hidden = !many;
+      step.title = `${word} item in this post (${(cur.pos + d + cur.count) % cur.count + 1} / ${cur.count})`;
     }
+    $('#vcInfo').textContent = cur.count > 1 ? `${cur.pos + 1} / ${cur.count}` : '';
   }
 
   // slide: 1 or -1 (wheel navigation) slides the old item out left/right and the new one in.
@@ -2256,8 +2254,18 @@ button.chip{font-weight:500}
     if (i >= S.slides.length - 8) loadMore();
   }
 
-  $('.prev').onclick = () => showSlide(lbIdx - 1);
-  $('.next').onclick = () => showSlide(lbIdx + 1);
+  // To another post: its first item going forward; going back, the previous post's first item too.
+  const jumpPost = (d) => {
+    const cur = S.slides[lbIdx];
+    if (!cur) return;
+    const to = d < 0 ? S.slides[cur.first - 1]?.first : cur.first + cur.count;
+    if (S.slides[to]) showSlide(to);
+  };
+  const stepItem = (d) => { const cur = S.slides[lbIdx]; if (cur && cur.count > 1) showSlide(cur.first + (cur.pos + d + cur.count) % cur.count); };
+  $('.prev.jump').onclick = () => jumpPost(-1);
+  $('.next.jump').onclick = () => jumpPost(1);
+  $('.prev.step').onclick = () => stepItem(-1);
+  $('.next.step').onclick = () => stepItem(1);
   $('.lbclose').onclick = closeLb;
   // Clicking any empty space around the media goes back to the grid: the area the media
   // sits in, and the gaps beside the post buttons underneath it.
@@ -2389,6 +2397,14 @@ button.chip{font-weight:500}
 
   function drawZoom() {
     const m = media();
+    if (m && zoom !== 1) {
+      // The view is the stage, down to the bottom of the window (zoomed media shows behind
+      // the bars there). Larger than the view: an edge stops at the view's edge, so the
+      // corners lock. Smaller: it stays wholly inside.
+      const lim = (pan, at, size, view) => (size > view ? clamp(pan, view - size - at, -at) : clamp(pan, -at, view - size - at));
+      panX = lim(panX, m.offsetLeft, m.offsetWidth * zoom, stage.clientWidth);
+      panY = lim(panY, m.offsetTop, m.offsetHeight * zoom, lb.clientHeight - stage.offsetTop);
+    }
     if (m) m.style.transform = zoom === 1 ? '' : `translate(${panX}px,${panY}px) scale(${zoom})`;
     const was = stage.classList.contains('zoomed');
     stage.classList.toggle('zoomed', zoom !== 1);

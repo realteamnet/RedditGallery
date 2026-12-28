@@ -21,8 +21,7 @@ Greasemonkey) is loaded.
 | [RedditGallery.user.js](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/RedditGallery.user.js) | Reddit-only edition: the same gallery code, running on reddit.com and nowhere else. |
 
 Both are ordinary userscripts. Your userscript manager updates them on its own schedule,
-and the script shows a small "update available" bar when this repository has a newer
-version. Install only one; if both are installed, only one runs on a page.
+and the script marks its Gallery button when this repository has a newer version. Install only one; if both are installed, only one runs on a page.
 
 ## Install
 
@@ -94,10 +93,13 @@ version. Install only one; if both are installed, only one runs on a page.
   mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
   button mutes. On Reddit the gallery starts from the mute and volume setting of Reddit's
   own video players whenever that setting has changed.
-- **Lightbox** — arrow keys, the on-screen arrows or a sideways swipe to step through items, swipe up
-  to go back to the grid. The arrows show what a step does: a gold single arrow with a
-  position ("2 / 5") stays inside the post's own pictures, a double arrow moves to another
-  post. On a video a quick flick steps and a slower slide scrubs through it. Double click
+- **Lightbox** — arrow keys or a sideways swipe to step through items, swipe up to go
+  back to the grid. Under every item is a bar with the navigation: double arrows go to
+  the previous or next post, and a post with several pictures also has gold single
+  arrows that walk through them and wrap round at either end, with the position
+  ("2 / 5") between them. A zoomed picture or video cannot be dragged off the screen: its
+  edges stop at the edges of the view.
+  On a video a quick flick steps and a slower slide scrubs through it. Double click
   or double tap a picture or video to zoom in on that spot, drag to pan, and triple click
   or click beside it to zoom back out. Pinching with two fingers zooms the picture or
   video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit/fill,
@@ -107,8 +109,9 @@ version. Install only one; if both are installed, only one runs on a page.
   instead of covering its sides.
 - Looks for a newer version at most every 15 minutes. When there is one, the Gallery
   button gets a red dot and jiggles a few times; point at it and choose **Update to …**
-  (there is an Update button in the gallery header too). The update opens in a new tab,
-  so the page and an open gallery stay as they are. Nothing is installed until you ask.
+  (there is an Update button in the gallery header too). Your userscript manager then
+  shows its install page in a tab of its own; when you come back, the page reloads once
+  so the new version is running. Nothing is installed until you ask.
 
 ### On any site (best effort)
 
