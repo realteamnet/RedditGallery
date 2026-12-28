@@ -1,3 +1,4 @@
+import { colCount } from './colCount';
 import { layoutCols } from './layoutCols';
 import { loadMore } from '../loading/loadMore';
 import { maybeFill } from '../loading/maybeFill';
@@ -17,11 +18,14 @@ export function initGridEvents() {
     st.fillQueued = true;
     requestAnimationFrame(() => { st.fillQueued = false; maybeFill(false); });
   }, { passive: true });
-  new ResizeObserver(() => {
+  const watch = new ResizeObserver(() => {
     const w = dom.grid.clientWidth;
-    if (!w || w === st.lastGridW) return;
+    // The height of the window counts too: auto columns follow it on a desktop screen.
+    if (!w || (w === st.lastGridW && colCount() === st.colN)) return;
     st.lastGridW = w;
     clearTimeout(st.resizeTimer);
     st.resizeTimer = setTimeout(() => { if (dom.app.classList.contains('open')) layoutCols(); }, 120);
-  }).observe(dom.grid);
+  });
+  watch.observe(dom.grid);
+  watch.observe(dom.scroller);
 }

@@ -1,11 +1,11 @@
+import { colCountByRows } from './colCountByRows';
+import { colCountByWidth } from './colCountByWidth';
 import { cfg } from '../core/cfg';
 import { dom } from '../ui/dom';
-import { clamp } from '../util/clamp';
 
-// A chosen number is used as it is. Auto picks 1, 2 or an odd number (3, 5, 7): an even
-// count above two becomes the odd one below it.
+// A chosen number is used as it is. Auto: by the height of the window on a desktop
+// screen, by the width on a phone (or when the height is not known yet).
 export function colCount() {
   if (cfg.columns) return cfg.columns;
-  const n = clamp(Math.round(dom.scroller.clientWidth / 230), 1, 8);
-  return n > 2 && n % 2 === 0 ? n - 1 : n;
+  return dom.scroller.clientWidth >= 700 && dom.scroller.clientHeight > 0 ? colCountByRows() : colCountByWidth();
 }

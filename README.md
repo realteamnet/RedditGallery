@@ -98,14 +98,14 @@ nothing on another site until you switch it on there.
 ## Features
 
 - **Masonry grid** — wide pictures span two columns; new pages append
-  without reshuffling what is on screen. Pick the column count (on auto it is 1, 2 or an odd number); landscape items take two columns where there are four or more.
+  without reshuffling what is on screen. Pick the column count (on auto, a desktop window gets as many columns as put about three and a half landscape items in its height); landscape items take two columns where there are four or more.
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
 - **Playback** — global mute, autoplay all, gallery autoplay with an interval, and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
   Stepping a multi-image tile with its own arrows stops that tile's slideshow; it runs
   again once the tile leaves the screen or you move on to another item.
 - **Sound** — the sound button in the video bar (beside fullscreen): click it for the volume slider (drag it down to 0 to
-  mute; M mutes and unmutes), press it and move up or down to set the volume in one go, or use the
+  mute; M mutes and unmutes; the expanded view is muted each time it opens), press it and move up or down to set the volume in one go, or use the
   mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
   button mutes. Every page starts muted; the volume level is remembered. The icon is a
   speaker in a circle: with a wave (on), with an x (muted), struck through (no audio).

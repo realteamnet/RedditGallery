@@ -117,3 +117,35 @@
     background-position: -200% 0;
   }
 }
+
+// Sound icons (header/sound/constants.ts). The solid "sound on" disc has its speaker cut
+// out in the colour behind the button (--ko); the x of "muted" is red.
+#tbMute svg, #mute svg {
+  width: 22px;
+  height: 22px;
+}
+
+#tbMute.on {
+  color: var(--acc);
+}
+
+svg .ko {
+  fill: var(--ko, var(--panel));
+  stroke: var(--ko, var(--panel));
+}
+
+path.ko[fill="none"] {
+  fill: none;
+}
+
+#mute.on {
+  --ko: var(--acc);
+}
+
+#mute {
+  --ko: var(--ctl);
+}
+
+svg .x {
+  stroke: #ff6b5e;
+}
