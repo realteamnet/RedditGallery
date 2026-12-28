@@ -18,7 +18,7 @@ Greasemonkey) is loaded.
 | File | What it is |
 | --- | --- |
 | [dist/WebGalleryView.user.js](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js) | **Install this.** The gallery, built from the TypeScript in `src/`. Versions count from 0.1.1. |
-| `WebGalleryView.user.js` (top folder) | Not the gallery any more. It is what the old install address serves (version 3.10.0): a notice that offers the new script and a settings file to take along. |
+| `WebGalleryView.user.js`, `RedditGallery.user.js` (top folder) | Not the gallery any more. Both are the same file: a header at version 3.10.0 with no code, served at the old install addresses, whose download address is the script above. |
 | `src/` | The source: TypeScript, one function per file, styles as SCSS. |
 
 The script is an ordinary userscript. Your userscript manager updates it on its own
@@ -27,17 +27,18 @@ schedule, and the script marks its Gallery button when this repository has a new
 ### Coming from 3.9 or earlier
 
 The new script is a separate script for your userscript manager (it has its own
-`@namespace`, and its version numbers start again at 0.1), so it does not replace the
-old one by itself and it starts with fresh settings:
+`@namespace`, and its version numbers start again at 0.1), so a manager does not move to
+it by itself and it starts with fresh settings:
 
-1. Let the old script update to 3.10.0. It shows a notice on the sites you used it on.
-2. Press **Export settings** in the notice and keep the file.
-3. Press **Install the new version** and confirm in your manager.
-4. In the new script: manager menu, **Export / import settings**, import the file.
-5. Remove the old copy (version 3.10.0) in your manager.
+1. In the old script (3.9.10 or earlier), open **Export / import settings** from the
+   manager menu and export your settings, before the old script updates to 3.10.0
+   (that version has no code).
+2. Install the new script from the link above.
+3. In the new script: manager menu, **Export / import settings**, import the file.
+4. Remove the old script in your manager.
 
-The Reddit-only edition (`RedditGallery.user.js`) is gone. Install the script above
-instead; it does nothing on a site until you switch it on there, and it is on for Reddit.
+The Reddit-only edition has ended. The new script does the same on Reddit; it does
+nothing on another site until you switch it on there.
 
 ## Install
 
