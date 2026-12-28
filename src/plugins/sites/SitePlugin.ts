@@ -19,8 +19,6 @@ export interface SitePlugin {
   start(): void;
   /** Fetch the full-size media for an item that only has a preview. */
   full?(item: any): void;
-  /** The page's own sound setting, when it can be read. */
-  sound?(): { muted: boolean; volume: number } | null;
   /** The label for the page in the header. */
   where?(): { text: string; title: string };
 }

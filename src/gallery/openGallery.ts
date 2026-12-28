@@ -2,7 +2,6 @@ import { pageKey } from '../core/pageKey';
 import { tabFocus } from '../core/tabFocus';
 import { coverPage } from './coverPage';
 import { pushGuard } from './pushGuard';
-import { siteSound } from './siteSound';
 import { syncFab } from './syncFab';
 import { layoutCols } from '../grid/layoutCols';
 import { startScroll } from '../header/autoscroll/startScroll';
@@ -16,7 +15,6 @@ import { trail } from '../util/trail';
 
 export function openGallery(force = false) {
   trail.here();
-  siteSound();
   dom.app.classList.add('open');
   syncFab();
   checkUpdate();

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://github.com/realteamnet/RedditGallery
-// @version      0.1.3
+// @version      0.1.4
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it for, with full support for Reddit (posts, votes, comments, saved feeds).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js
@@ -56,8 +56,9 @@
     previews: true,
     // include link posts that only have a preview image. Always on while its
     // toggle (#prev) is hidden; to bring the choice back: store.get('previews', true)
-    muted: store.get("muted", true),
-    // global mute for every video
+    muted: true,
+    // global mute for every video. Every page starts muted: the choice
+    // lasts until the page is left and is not stored
     autoplayAll: store.get("autoplayAll", true),
     // play every visible video/GIF tile at once
     galleryAuto: store.get("galleryAuto", true),
@@ -839,235 +840,6 @@
     }
   }
 
-  // src/core/trusted.ts
-  function trusted(html) {
-    if (st.ttPolicy === void 0) {
-      try {
-        st.ttPolicy = window.trustedTypes?.createPolicy("web-gallery-view", { createHTML: (s) => s }) || null;
-      } catch {
-        st.ttPolicy = null;
-      }
-    }
-    return st.ttPolicy ? st.ttPolicy.createHTML(html) : html;
-  }
-
-  // src/core/setHTML.ts
-  function setHTML(n, html) {
-    n.innerHTML = trusted(html);
-  }
-
-  // src/header/sound/SVG.ts
-  function SVG(paths) {
-    return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
-  }
-
-  // src/header/sound/constants.ts
-  var LINE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-  var TB_ICON = {
-    sound: SVG(`<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" ${LINE}/>`),
-    muted: SVG(`<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" ${LINE}/>`),
-    fitScreen: SVG(`<rect x="3" y="5" width="18" height="14" rx="2" ${LINE}/><rect x="9" y="8" width="6" height="8" rx="1"/>`),
-    fitWidth: SVG(`<rect x="3" y="5" width="18" height="14" rx="2" ${LINE}/><path d="M7 12h10M9 9.5 6.5 12 9 14.5M15 9.5l2.5 2.5-2.5 2.5" ${LINE}/>`),
-    loop: SVG(`<path d="M4 12a6 6 0 016-6h7M20 12a6 6 0 01-6 6H7" ${LINE}/><path d="M15 3l3 3-3 3M9 21l-3-3 3-3" ${LINE}/>`)
-  };
-  var OPT_ICON = {
-    cols: SVG('<rect x="3" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="16" rx="1.2"/><rect x="16.4" y="4" width="4.6" height="16" rx="1.2"/>'),
-    wide: SVG(`<rect x="2.5" y="6.5" width="19" height="11" rx="2" ${LINE}/><path d="M7 12h10M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5" ${LINE}/>`),
-    nsfw: "<b>Blur NSFW</b>",
-    // words: no icon says this better
-    prev: SVG(`<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1" ${LINE}/>`),
-    autoall: SVG(`<rect x="3" y="4.5" width="18" height="15" rx="3" ${LINE}/><path d="M10 8.5v7l6-3.5z"/>`),
-    gauto: SVG(`<rect x="7.5" y="7.5" width="13.5" height="12" rx="2" ${LINE}/><path d="M4 15.5V6.5a2 2 0 012-2h10.5" ${LINE}/><path d="M12.5 10.5v6l4.5-3z"/>`),
-    gms: SVG(`<circle cx="12" cy="12" r="8.5" ${LINE}/><path d="M12 7.5V12l3 2" ${LINE}/>`),
-    ascroll: SVG(`<path d="M6.5 5.5 12 11l5.5-5.5M6.5 12.5 12 18l5.5-5.5" ${LINE}/>`),
-    saveFeed: SVG(`<path d="M7 4h10v16l-5-3.5L7 20z" ${LINE}/><path d="M12 7.5v5M9.5 10h5" ${LINE}/>`),
-    delFeed: SVG(`<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7" ${LINE}/>`),
-    refresh: SVG(`<path d="M20 12a8 8 0 11-2.3-5.6" ${LINE}/><path d="M20 4.5v4.5h-4.5" ${LINE}/>`)
-  };
-
-  // src/header/sound/noSound.ts
-  function noSound() {
-    const it = dom.lb.classList.contains("open") && S.slides[st.lbIdx]?.item;
-    return !!it && it.type === "video" && it.sound === false;
-  }
-
-  // src/ui/select.ts
-  function $(sel) {
-    return dom.root.querySelector(sel);
-  }
-
-  // src/header/sound/renderMute.ts
-  function renderMute() {
-    for (const id of ["#mute", "#tbMute"]) {
-      const b = $(id);
-      const none = id === "#tbMute" && noSound();
-      setHTML(b, cfg.muted || none ? TB_ICON.muted : TB_ICON.sound);
-      if (id === "#mute") b.title = cfg.muted ? "All videos are muted (click for sound)" : "Sound is on for all videos (click to mute)";
-      else {
-        b.title = none ? "This video has no sound" : (cfg.muted ? "Unmute" : "Mute") + " (M). Hold and drag up or down for the volume.";
-        dom.volPop.style.setProperty("--vol", (cfg.muted ? 0 : cfg.volume) * 100 + "%");
-      }
-      b.classList.toggle("on", !cfg.muted && !none);
-      b.classList.toggle("none", none);
-      b.setAttribute("aria-disabled", String(none));
-      b.setAttribute("aria-pressed", String(!cfg.muted));
-    }
-  }
-
-  // src/header/sound/saveSound.ts
-  function saveSound() {
-    store.set("muted", cfg.muted);
-    store.set("volume", cfg.volume);
-  }
-
-  // src/video/gmGet.ts
-  function gmGet(url, headers = {}) {
-    return new Promise((resolve, reject) => {
-      if (typeof GM_xmlhttpRequest !== "function") {
-        reject(new Error("GM_xmlhttpRequest unavailable"));
-        return;
-      }
-      GM_xmlhttpRequest({
-        method: "GET",
-        url,
-        headers,
-        timeout: 1e4,
-        onload: (r) => resolve({ status: r.status, text: r.responseText || "" }),
-        onerror: () => reject(new Error("network error")),
-        ontimeout: () => reject(new Error("timed out"))
-      });
-    });
-  }
-
-  // src/video/RG.ts
-  var RG = { token: "", at: 0, clips: /* @__PURE__ */ new Map() };
-
-  // src/video/redgifsToken.ts
-  async function redgifsToken(fresh) {
-    const saved = store.get("rgToken", null);
-    if (!fresh && !RG.token && saved && Date.now() - saved.at < 20 * 36e5) Object.assign(RG, { token: saved.token, at: saved.at });
-    if (!fresh && RG.token && Date.now() - RG.at < 20 * 36e5) return RG.token;
-    const r = await gmGet("https://api.redgifs.com/v2/auth/temporary");
-    const token = r.status === 200 ? JSON.parse(r.text).token : "";
-    if (!token) throw new Error(`Redgifs refused a token (HTTP ${r.status})`);
-    Object.assign(RG, { token, at: Date.now() });
-    store.set("rgToken", { token, at: RG.at });
-    return token;
-  }
-
-  // src/video/redgifsClip.ts
-  function redgifsClip(id) {
-    if (!RG.clips.has(id)) {
-      const p = (async () => {
-        for (const fresh of [false, true]) {
-          const r = await gmGet(`https://api.redgifs.com/v2/gifs/${id}`, { Authorization: "Bearer " + await redgifsToken(fresh) });
-          if (r.status === 401) continue;
-          const g = r.status === 200 ? JSON.parse(r.text).gif : null;
-          if (!g?.urls) throw new Error(`Redgifs returned HTTP ${r.status}`);
-          return { hd: g.urls.hd || g.urls.sd, sd: g.urls.sd || g.urls.hd, sound: g.hasAudio !== false };
-        }
-        throw new Error("Redgifs refused the request");
-      })();
-      p.catch(() => RG.clips.delete(id));
-      RG.clips.set(id, p);
-    }
-    return RG.clips.get(id);
-  }
-
-  // src/video/redgifsFile.ts
-  function redgifsFile(url) {
-    if (!st.rgFiles.has(url)) {
-      const p = new Promise((resolve, reject) => {
-        GM_xmlhttpRequest({
-          method: "GET",
-          url,
-          responseType: "blob",
-          timeout: 6e4,
-          onload: (r) => r.status === 200 && r.response ? resolve(r.response) : reject(new Error(`HTTP ${r.status}`)),
-          onerror: () => reject(new Error("network error")),
-          ontimeout: () => reject(new Error("timed out"))
-        });
-      });
-      p.catch(() => st.rgFiles.delete(url));
-      st.rgFiles.set(url, p);
-      while (st.rgFiles.size > 6) st.rgFiles.delete(st.rgFiles.keys().next().value);
-    }
-    return st.rgFiles.get(url);
-  }
-
-  // src/video/soundChanged.ts
-  function soundChanged(item) {
-    if (S.slides[st.lbIdx]?.item === item) renderMute();
-  }
-
-  // src/video/swapSrc.ts
-  function swapSrc(v, url) {
-    const t = v.currentTime, playing = !v.paused, before = v.src;
-    v.src = url;
-    v.addEventListener("error", () => {
-      if (v.src === url) swapSrc(v, before);
-    }, { once: true });
-    v.addEventListener("loadedmetadata", () => {
-      try {
-        if (t) v.currentTime = t;
-      } catch {
-      }
-    }, { once: true });
-    if (playing) v.play().catch(() => {
-    });
-  }
-
-  // src/video/upgradeRedgifs.ts
-  function upgradeRedgifs(v) {
-    const item = v._item;
-    if (v._rg || !item.redgifs) return;
-    v._rg = true;
-    redgifsClip(item.redgifs).then(async (c) => {
-      item.sound = c.sound;
-      soundChanged(item);
-      if (v._small && !c.sound) return;
-      const url = v._small ? c.sd : c.hd;
-      if (!url || !st.live.has(v)) return;
-      const blob = await redgifsFile(url);
-      if (!st.live.has(v)) return;
-      v._blobUrl = URL.createObjectURL(blob);
-      swapSrc(v, v._blobUrl);
-    }).catch(() => {
-      v._rg = false;
-    });
-  }
-
-  // src/video/applyMute.ts
-  function applyMute() {
-    return st.live.forEach((v) => {
-      v._refused = false;
-      v.muted = cfg.muted;
-      v.volume = cfg.volume;
-      if (!cfg.muted && v._item?.redgifs) upgradeRedgifs(v);
-    });
-  }
-
-  // src/header/sound/adoptSound.ts
-  function adoptSound(muted, volume) {
-    volume = clamp(Number(volume) || 0, 0, 1);
-    if (muted === cfg.muted && Math.abs(volume - cfg.volume) < 5e-3) return;
-    cfg.muted = !!muted;
-    if (volume > 0) cfg.volume = volume;
-    saveSound();
-    renderMute();
-    applyMute();
-  }
-
-  // src/gallery/siteSound.ts
-  function siteSound() {
-    const now = st.site.sound?.();
-    if (!now) return;
-    const seen = store.get("siteSound", null);
-    if (seen && seen.muted === now.muted && Math.abs(seen.volume - now.volume) < 5e-3) return;
-    store.set("siteSound", now);
-    adoptSound(now.muted, now.volume);
-  }
-
   // src/grid/colCount.ts
   function colCount() {
     if (cfg.columns) return cfg.columns;
@@ -1174,6 +946,11 @@
   function currentSort() {
     const last = S.path.split("/").pop();
     return SORTS.includes(last) ? last : S.query.get("sort") || "";
+  }
+
+  // src/ui/select.ts
+  function $(sel) {
+    return dom.root.querySelector(sel);
   }
 
   // src/util/trail.ts
@@ -1372,7 +1149,6 @@
   // src/gallery/openGallery.ts
   function openGallery(force = false) {
     trail.here();
-    siteSound();
     dom.app.classList.add("open");
     syncFab();
     checkUpdate();
@@ -1446,6 +1222,208 @@
       if (onChip && !chip.hidden) openUpdate();
       else toggle();
     };
+  }
+
+  // src/header/sound/noSound.ts
+  function noSound() {
+    const it = dom.lb.classList.contains("open") && S.slides[st.lbIdx]?.item;
+    return !!it && it.type === "video" && it.sound === false;
+  }
+
+  // src/core/trusted.ts
+  function trusted(html) {
+    if (st.ttPolicy === void 0) {
+      try {
+        st.ttPolicy = window.trustedTypes?.createPolicy("web-gallery-view", { createHTML: (s) => s }) || null;
+      } catch {
+        st.ttPolicy = null;
+      }
+    }
+    return st.ttPolicy ? st.ttPolicy.createHTML(html) : html;
+  }
+
+  // src/core/setHTML.ts
+  function setHTML(n, html) {
+    n.innerHTML = trusted(html);
+  }
+
+  // src/header/sound/SVG.ts
+  function SVG(paths) {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  }
+
+  // src/header/sound/constants.ts
+  var LINE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  var THIN = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+  var RING = `<circle cx="12" cy="12" r="9.6" ${THIN}/>`;
+  var SPEAKER = '<path d="M6.6 10.2h2.3l2.9-2.5v8.6l-2.9-2.5H6.6z"/>';
+  var TB_ICON = {
+    // A speaker in a circle: with a wave (sound on), with an x (muted), struck through (the video has no sound).
+    sound: SVG(`${RING}${SPEAKER}<path d="M14.6 9.6a3.4 3.4 0 010 4.8" ${THIN}/>`),
+    muted: SVG(`${RING}${SPEAKER}<path d="M14.3 10.2l3.2 3.6m0-3.6l-3.2 3.6" ${THIN}/>`),
+    nosound: SVG(`${RING}<path d="M8.2 10.2h2.3l2.9-2.5v8.6l-2.9-2.5H8.2z"/><path d="M5.3 5.3l13.4 13.4" ${THIN}/>`),
+    fitScreen: SVG(`<rect x="3" y="5" width="18" height="14" rx="2" ${LINE}/><rect x="9" y="8" width="6" height="8" rx="1"/>`),
+    fitWidth: SVG(`<rect x="3" y="5" width="18" height="14" rx="2" ${LINE}/><path d="M7 12h10M9 9.5 6.5 12 9 14.5M15 9.5l2.5 2.5-2.5 2.5" ${LINE}/>`),
+    loop: SVG(`<path d="M4 12a6 6 0 016-6h7M20 12a6 6 0 01-6 6H7" ${LINE}/><path d="M15 3l3 3-3 3M9 21l-3-3 3-3" ${LINE}/>`)
+  };
+  var OPT_ICON = {
+    cols: SVG('<rect x="3" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="16" rx="1.2"/><rect x="16.4" y="4" width="4.6" height="16" rx="1.2"/>'),
+    wide: SVG(`<rect x="2.5" y="6.5" width="19" height="11" rx="2" ${LINE}/><path d="M7 12h10M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5" ${LINE}/>`),
+    nsfw: "<b>Blur NSFW</b>",
+    // words: no icon says this better
+    prev: SVG(`<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1" ${LINE}/>`),
+    autoall: SVG(`<rect x="3" y="4.5" width="18" height="15" rx="3" ${LINE}/><path d="M10 8.5v7l6-3.5z"/>`),
+    gauto: SVG(`<rect x="7.5" y="7.5" width="13.5" height="12" rx="2" ${LINE}/><path d="M4 15.5V6.5a2 2 0 012-2h10.5" ${LINE}/><path d="M12.5 10.5v6l4.5-3z"/>`),
+    gms: SVG(`<circle cx="12" cy="12" r="8.5" ${LINE}/><path d="M12 7.5V12l3 2" ${LINE}/>`),
+    ascroll: SVG(`<path d="M6.5 5.5 12 11l5.5-5.5M6.5 12.5 12 18l5.5-5.5" ${LINE}/>`),
+    saveFeed: SVG(`<path d="M7 4h10v16l-5-3.5L7 20z" ${LINE}/><path d="M12 7.5v5M9.5 10h5" ${LINE}/>`),
+    delFeed: SVG(`<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7" ${LINE}/>`),
+    refresh: SVG(`<path d="M20 12a8 8 0 11-2.3-5.6" ${LINE}/><path d="M20 4.5v4.5h-4.5" ${LINE}/>`)
+  };
+
+  // src/header/sound/renderMute.ts
+  function renderMute() {
+    for (const id of ["#mute", "#tbMute"]) {
+      const b = $(id);
+      const none = id === "#tbMute" && noSound();
+      setHTML(b, none ? TB_ICON.nosound : cfg.muted ? TB_ICON.muted : TB_ICON.sound);
+      if (id === "#mute") b.title = cfg.muted ? "All videos are muted (click for sound)" : "Sound is on for all videos (click to mute)";
+      else {
+        b.title = none ? "This video has no sound" : (cfg.muted ? "Unmute" : "Mute") + " (M). Hold and drag up or down for the volume.";
+        dom.volPop.style.setProperty("--vol", (cfg.muted ? 0 : cfg.volume) * 100 + "%");
+      }
+      b.classList.toggle("on", !cfg.muted && !none);
+      b.classList.toggle("none", none);
+      b.setAttribute("aria-disabled", String(none));
+      b.setAttribute("aria-pressed", String(!cfg.muted));
+    }
+  }
+
+  // src/video/gmGet.ts
+  function gmGet(url, headers = {}) {
+    return new Promise((resolve, reject) => {
+      if (typeof GM_xmlhttpRequest !== "function") {
+        reject(new Error("GM_xmlhttpRequest unavailable"));
+        return;
+      }
+      GM_xmlhttpRequest({
+        method: "GET",
+        url,
+        headers,
+        timeout: 1e4,
+        onload: (r) => resolve({ status: r.status, text: r.responseText || "" }),
+        onerror: () => reject(new Error("network error")),
+        ontimeout: () => reject(new Error("timed out"))
+      });
+    });
+  }
+
+  // src/video/RG.ts
+  var RG = { token: "", at: 0, clips: /* @__PURE__ */ new Map() };
+
+  // src/video/redgifsToken.ts
+  async function redgifsToken(fresh) {
+    const saved = store.get("rgToken", null);
+    if (!fresh && !RG.token && saved && Date.now() - saved.at < 20 * 36e5) Object.assign(RG, { token: saved.token, at: saved.at });
+    if (!fresh && RG.token && Date.now() - RG.at < 20 * 36e5) return RG.token;
+    const r = await gmGet("https://api.redgifs.com/v2/auth/temporary");
+    const token = r.status === 200 ? JSON.parse(r.text).token : "";
+    if (!token) throw new Error(`Redgifs refused a token (HTTP ${r.status})`);
+    Object.assign(RG, { token, at: Date.now() });
+    store.set("rgToken", { token, at: RG.at });
+    return token;
+  }
+
+  // src/video/redgifsClip.ts
+  function redgifsClip(id) {
+    if (!RG.clips.has(id)) {
+      const p = (async () => {
+        for (const fresh of [false, true]) {
+          const r = await gmGet(`https://api.redgifs.com/v2/gifs/${id}`, { Authorization: "Bearer " + await redgifsToken(fresh) });
+          if (r.status === 401) continue;
+          const g = r.status === 200 ? JSON.parse(r.text).gif : null;
+          if (!g?.urls) throw new Error(`Redgifs returned HTTP ${r.status}`);
+          return { hd: g.urls.hd || g.urls.sd, sd: g.urls.sd || g.urls.hd, sound: g.hasAudio !== false };
+        }
+        throw new Error("Redgifs refused the request");
+      })();
+      p.catch(() => RG.clips.delete(id));
+      RG.clips.set(id, p);
+    }
+    return RG.clips.get(id);
+  }
+
+  // src/video/redgifsFile.ts
+  function redgifsFile(url) {
+    if (!st.rgFiles.has(url)) {
+      const p = new Promise((resolve, reject) => {
+        GM_xmlhttpRequest({
+          method: "GET",
+          url,
+          responseType: "blob",
+          timeout: 6e4,
+          onload: (r) => r.status === 200 && r.response ? resolve(r.response) : reject(new Error(`HTTP ${r.status}`)),
+          onerror: () => reject(new Error("network error")),
+          ontimeout: () => reject(new Error("timed out"))
+        });
+      });
+      p.catch(() => st.rgFiles.delete(url));
+      st.rgFiles.set(url, p);
+      while (st.rgFiles.size > 6) st.rgFiles.delete(st.rgFiles.keys().next().value);
+    }
+    return st.rgFiles.get(url);
+  }
+
+  // src/video/soundChanged.ts
+  function soundChanged(item) {
+    if (S.slides[st.lbIdx]?.item === item) renderMute();
+  }
+
+  // src/video/swapSrc.ts
+  function swapSrc(v, url) {
+    const t = v.currentTime, playing = !v.paused, before = v.src;
+    v.src = url;
+    v.addEventListener("error", () => {
+      if (v.src === url) swapSrc(v, before);
+    }, { once: true });
+    v.addEventListener("loadedmetadata", () => {
+      try {
+        if (t) v.currentTime = t;
+      } catch {
+      }
+    }, { once: true });
+    if (playing) v.play().catch(() => {
+    });
+  }
+
+  // src/video/upgradeRedgifs.ts
+  function upgradeRedgifs(v) {
+    const item = v._item;
+    if (v._rg || !item.redgifs) return;
+    v._rg = true;
+    redgifsClip(item.redgifs).then(async (c) => {
+      item.sound = c.sound;
+      soundChanged(item);
+      if (v._small && !c.sound) return;
+      const url = v._small ? c.sd : c.hd;
+      if (!url || !st.live.has(v)) return;
+      const blob = await redgifsFile(url);
+      if (!st.live.has(v)) return;
+      v._blobUrl = URL.createObjectURL(blob);
+      swapSrc(v, v._blobUrl);
+    }).catch(() => {
+      v._rg = false;
+    });
+  }
+
+  // src/video/applyMute.ts
+  function applyMute() {
+    return st.live.forEach((v) => {
+      v._refused = false;
+      v.muted = cfg.muted;
+      v.volume = cfg.volume;
+      if (!cfg.muted && v._item?.redgifs) upgradeRedgifs(v);
+    });
   }
 
   // src/header/sound/toggleMute.ts
@@ -2850,6 +2828,11 @@
     }
   }
 
+  // src/header/sound/saveSound.ts
+  function saveSound() {
+    store.set("volume", cfg.volume);
+  }
+
   // src/header/sound/setVolume.ts
   function setVolume(x) {
     const v = Math.round(clamp(x, 0, 1) * 100) / 100;
@@ -3698,25 +3681,6 @@
     }
   }
 
-  // src/plugins/sites/reddit/redditSound.ts
-  function redditSound() {
-    const vids = [];
-    const walk = (r, depth) => {
-      for (const n of r.querySelectorAll("*")) {
-        if (n.id === "wg-host") continue;
-        if (n.tagName === "VIDEO") vids.push(n);
-        else if (n.shadowRoot && depth < 5) walk(n.shadowRoot, depth + 1);
-      }
-    };
-    try {
-      walk(document, 0);
-    } catch {
-      return null;
-    }
-    const v = vids.find((x) => !x.paused) || vids.find((x) => x.currentTime > 0) || vids[0];
-    return v ? { muted: !!v.muted, volume: Math.round(v.volume * 100) / 100 } : null;
-  }
-
   // src/plugins/sites/reddit/redditWhere.ts
   function redditWhere() {
     const p = S.path.split("/").filter(Boolean);
@@ -3749,7 +3713,6 @@
       return true;
     },
     fabHidden: () => false,
-    sound: redditSound,
     where: redditWhere,
     button: syncFab,
     start: syncFab

@@ -107,8 +107,8 @@ nothing on another site until you switch it on there.
 - **Sound** — the sound button in the video bar (beside fullscreen): click to mute or unmute, hold it and
   move up or down for the volume (a vertical slider opens upwards while you hold), or use the
   mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
-  button mutes. On Reddit the gallery starts from the mute and volume setting of Reddit's
-  own video players whenever that setting has changed.
+  button mutes. Every page starts muted; the volume level is remembered. The icon is a
+  speaker in a circle: with a wave (on), with an x (muted), struck through (no audio).
 - **Lightbox** — arrow keys or a sideways swipe to step through items, swipe up to go
   back to the grid. Under every item is a bar with the navigation: double arrows go to
   the previous or next post, and a post with several pictures also has gold single

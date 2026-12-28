@@ -2,7 +2,6 @@ import { HANDOFF } from '../../../core/constants';
 import { syncFab } from '../../../gallery/syncFab';
 import { toggleComments } from './comments/toggleComments';
 import { redditLoad } from './media/redditLoad';
-import { redditSound } from './redditSound';
 import { redditWhere } from './redditWhere';
 import { S } from '../../../state/S';
 import { st } from '../../../state/st';
@@ -20,7 +19,6 @@ export const reddit: SitePlugin = {
     return true;
   },
   fabHidden: () => false,
-  sound: redditSound,
   where: redditWhere,
   button: syncFab,
   start: syncFab,

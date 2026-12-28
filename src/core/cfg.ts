@@ -12,7 +12,8 @@ export const cfg = {
                                            // hidden; to bring the choice back: store.get('wide', true)
   previews: true,                          // include link posts that only have a preview image. Always on while its
                                            // toggle (#prev) is hidden; to bring the choice back: store.get('previews', true)
-  muted: store.get('muted', true),               // global mute for every video
+  muted: true,                             // global mute for every video. Every page starts muted: the choice
+                                           // lasts until the page is left and is not stored
   autoplayAll: store.get('autoplayAll', true),   // play every visible video/GIF tile at once
   galleryAuto: store.get('galleryAuto', true),   // auto-cycle multi-image posts
   galleryMs: store.get('galleryMs', 1300),       // milliseconds between gallery images
