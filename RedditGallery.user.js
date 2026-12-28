@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Reddit Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.9.3
+// @version      3.9.4
 // @description  Show any Reddit page (subreddit, user, search, custom feed / multireddit, front page) as a media gallery with infinite scroll and a lightbox.
 // @icon         https://www.redditstatic.com/shreddit/assets/favicon/192x192.png
 // @homepageURL  https://github.com/realteamnet/RedditGallery
@@ -49,7 +49,8 @@
     loop: store.get('loop', true),                 // lightbox video looping
     caption: store.get('caption', true),           // lightbox caption visible
     wide: store.get('wide', true),                 // let landscape items span several columns
-    previews: store.get('previews', true),   // include link posts that only have a preview image
+    previews: true,                          // include link posts that only have a preview image. Always on while its
+                                             // toggle (#prev) is hidden; to bring the choice back: store.get('previews', true)
     muted: store.get('muted', true),               // global mute for every video
     autoplayAll: store.get('autoplayAll', true),   // play every visible video/GIF tile at once
     galleryAuto: store.get('galleryAuto', true),   // auto-cycle multi-image posts
@@ -502,7 +503,7 @@ button.chip{font-weight:500}
 .stage.fit-fit>img,.stage.fit-fit>video{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;box-shadow:none}
 .stage.fit-fill{padding:0;overflow:hidden}
 .stage.fit-fill>img,.stage.fit-fill>video{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
-.stage.zoomed{overflow:hidden;cursor:grab;touch-action:none}
+.stage.zoomed{overflow:visible;clip-path:inset(0 0 -100vh 0);cursor:grab;touch-action:none}
 .stage.zoomed.panning{cursor:grabbing}
 .stage.sliding{overflow:hidden}
 .stage>.ghost{position:absolute;margin:0;max-width:none;max-height:none;pointer-events:none}
@@ -556,7 +557,7 @@ button.chip{font-weight:500}
 .cap a{color:var(--text);text-decoration:none}
 .cap>a{font-size:16px;font-weight:650;line-height:1.35;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .cap a:hover{text-decoration:underline}
-.cap>a,.cap .row{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cap>a,.cap .row{display:block;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cap .row{margin-top:3px}
 .cap .row>*{color:var(--mute);font-weight:400}
 .cap .row>*+*::before{content:"·";display:inline-block;margin:0 8px;color:#4c4f55}
@@ -574,7 +575,7 @@ button.chip{font-weight:500}
 .lb.idle{cursor:none}
 .lb.idle .toolbar,.lb.idle .postbar,.lb.idle .vc,.lb.idle .cap,.lb.idle .nav{opacity:0;pointer-events:none}
 .sep{width:1px;height:22px;align-self:center;background:var(--line)}
-.postbar{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:calc(100% - 24px);margin:6px auto 16px;padding:5px;border-radius:999px;background:rgba(28,29,33,.72);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .25s}
+.postbar{position:relative;z-index:2;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:calc(100% - 24px);margin:6px auto 16px;padding:5px;border-radius:999px;background:rgba(28,29,33,.72);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .25s}
 .acts,.menu{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 .menu{padding-left:6px;margin-left:2px;border-left:1px solid rgba(255,255,255,.1)}
 .menu .pa{width:36px;padding:0;justify-content:center}
@@ -745,7 +746,7 @@ button.chip{font-weight:500}
         <label class="chip" title="Number of columns"><select id="cols" aria-label="Number of columns"></select></label>
         <label class="chip" title="Widen landscape items: let wide pictures span several columns"><input id="wide" type="checkbox" aria-label="Widen landscape items"></label>
         <label class="chip rd" title="Blur NSFW posts until you point at them (lit = blurred)"><input id="nsfw" type="checkbox" aria-label="Blur NSFW"></label>
-        <label class="chip rd" title="Link previews: include link posts that only have a preview picture"><input id="prev" type="checkbox" aria-label="Link previews"></label>
+        <label class="chip rd" hidden title="Link previews: include link posts that only have a preview picture"><input id="prev" type="checkbox" aria-label="Link previews"></label>
       </div>
       <div class="group">
         <span class="gh">Playback</span>
@@ -853,7 +854,7 @@ button.chip{font-weight:500}
 
   // How many columns a tile covers: landscape media gets extra width so it isn't tiny.
   function spanFor(t) {
-    return cfg.wide ? Math.min(t.span, colN) : 1;   // never wider than the columns available
+    return cfg.wide ? Math.min(t.span, Math.max(1, colN >> 1)) : 1;   // a wide tile takes half the width at most
   }
 
   function updateGridHeight() {
@@ -2056,7 +2057,9 @@ button.chip{font-weight:500}
   $('.lbclose').onclick = closeLb;
   // Clicking any empty space around the media goes back to the grid: the area the media
   // sits in, and the gaps beside the post buttons underneath it.
-  const backdrop = (t) => t === stage || t === lb;   // the blurred .amb layer takes no clicks, so it counts as lb
+  // The blurred .amb layer takes no clicks, so it counts as lb. The empty space of the top row
+  // counts too: beside the title, beside the details line, between the controls.
+  const backdrop = (t) => t === stage || t === lb || t === tb || t === cap || (t.parentNode === cap && t.classList.contains('row'));
   // On a picture or a video: a double click / double tap zooms in on that spot (dragging then pans), a
   // third one, or a click beside the picture, goes back to the whole picture. Taps are
   // counted here because not every browser counts them for touch. While zoomed the stage
@@ -2293,6 +2296,8 @@ button.chip{font-weight:500}
   vseek.addEventListener('pointermove', (e) => { if (vcDrag) seekAt(e); });
   for (const ev of ['pointerup', 'pointercancel']) vseek.addEventListener(ev, () => { vcDrag = false; });
 
+  const WHEEL_STEPS = false;
+  let zoomWheelAt = -1e9;
   lb.addEventListener('wheel', (e) => {
     const t = e.composedPath()[0];
     if (!lb.classList.contains('open') || reportBox.contains(t) || cmtBox.contains(t)) return;   // those scroll themselves
@@ -2306,7 +2311,19 @@ button.chip{font-weight:500}
     // A picture taller than the screen (width / actual size) scrolls to its end first.
     const canScroll = dy > 0 ? stage.scrollTop + stage.clientHeight < stage.scrollHeight - 1 : stage.scrollTop > 0;
     if (zoom === 1 && stage.contains(t) && canScroll) return;
+    // The wheel zooms around the pointer, like a pinch. With WHEEL_STEPS it does so only
+    // over the media and steps to the next / previous item beside it (meant to become a
+    // desktop setting one day).
+    const m = media(), r = m?.getBoundingClientRect();
+    if (!WHEEL_STEPS || zoom !== 1 || (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) {
+      e.preventDefault();
+      zoomAt(zoom * Math.exp(-dy * 0.002), e.clientX, e.clientY);
+      zoomWheelAt = e.timeStamp;
+      return;
+    }
     e.preventDefault();
+    // The tail of a zoom-out must not run on into the next item.
+    if (e.timeStamp - zoomWheelAt < 400) { zoomWheelAt = e.timeStamp; return; }
     // Trackpads send a stream of small events: add them up and allow one step per gesture.
     if (e.timeStamp - wheelAt > 200) wheelSum = 0;
     wheelAt = e.timeStamp;

@@ -81,7 +81,7 @@ version. Install only one; if both are installed, only one runs on a page.
 ## Features
 
 - **Masonry grid** — wide pictures span two or three columns; new pages append
-  without reshuffling what is on screen. Pick the column count and widen landscape items.
+  without reshuffling what is on screen. Pick the column count and widen landscape items (a widened item takes half the width at most).
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
 - **Playback** — global mute, autoplay all, gallery autoplay with an interval, and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
@@ -92,13 +92,13 @@ version. Install only one; if both are installed, only one runs on a page.
   mouse wheel over it. On a touch screen a tap opens the slider and a second tap on the
   button mutes. On Reddit the gallery starts from the mute and volume setting of Reddit's
   own video players whenever that setting has changed.
-- **Lightbox** — wheel, arrow keys or a sideways swipe to step through items, swipe up
+- **Lightbox** — arrow keys, the on-screen arrows or a sideways swipe to step through items, swipe up
   to go back to the grid. The arrows show what a step does: a gold single arrow with a
   position ("2 / 5") stays inside the post's own pictures, a double arrow moves to another
   post. On a video a quick flick steps and a slower slide scrubs through it. Double click
   or double tap a picture or video to zoom in on that spot, drag to pan, and triple click
   or click beside it to zoom back out. Pinching with two fingers zooms the picture or
-  video itself, not the page. Also Ctrl+wheel to zoom (up to 10×), loop, fit/fill,
+  video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit/fill,
   fullscreen. Videos have the gallery's own controls in a bar attached to the bottom edge
   of the video (play / pause, time, seek bar, fullscreen), the same in every browser; a
   click on the video or Space also plays and pauses. While zoomed in, that bar stays at
@@ -130,7 +130,7 @@ version. Install only one; if both are installed, only one runs on a page.
   images, link previews, crossposts, and Redgifs (full file with audio). Tiles play
   lighter versions while on screen.
 - **Feeds** — load any subreddit, multireddit, user or search from the header, sort it,
-  save feeds, blur NSFW, include link previews. Reposts are skipped.
+  save feeds, blur NSFW. Link posts with a preview picture are included. Reposts are skipped.
 - **Post actions** — vote, save, hide, follow, share, crosspost, report, and read the
   comments in a side panel without leaving the lightbox.
 - Subreddits and multireddits are remembered as one page under every sort.
