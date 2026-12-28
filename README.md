@@ -82,7 +82,7 @@ nothing on another site until you switch it on there.
   the gallery pages you visited; on a touch screen, swipe in from the left or right
   edge of the grid (in the expanded view that swipe steps to the previous or next item). Ctrl / shift click opens the page in a new tab.
 - The options are icons; hover one to see what it does. They are grouped as Grid,
-  Playback, Auto-play (gallery autoplay, its interval, autoscroll) and, on Reddit, Feeds
+  Playback, Auto-play (gallery autoplay with its pace in one chip, autoscroll) and, on Reddit, Feeds
   (your saved feeds, save, delete, reload).
 - The version is shown next to "Gallery" in the header and in the userscript menu. Click
   it in the header to check for a newer version right away; a short message says what
@@ -100,7 +100,7 @@ nothing on another site until you switch it on there.
 - **Masonry grid** — wide pictures span two columns; new pages append
   without reshuffling what is on screen. Pick the column count (on auto, a desktop window gets as many columns as put about three and a half landscape items in its height); landscape items take two columns where there are four or more.
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
-- **Playback** — global mute, autoplay all, gallery autoplay with an interval, and
+- **Playback** — global mute, autoplay all, gallery autoplay with a pace (1 to 5 seconds, or a number you type), and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
   Stepping a multi-image tile with its own arrows stops that tile's slideshow; it runs
   again once the tile leaves the screen or you move on to another item.
@@ -149,7 +149,7 @@ nothing on another site until you switch it on there.
   images, link previews, crossposts, and Redgifs (full file with audio). Tiles play
   lighter versions while on screen.
 - **Feeds** — load any subreddit, multireddit, user or search from the header, sort it,
-  save feeds, blur NSFW. Link posts with a preview picture are included. Reposts are skipped.
+  save feeds, NSFW posts blurred until you light the NSFW chip. Link posts with a preview picture are included. Reposts are skipped.
 - **Post actions** — vote, save, hide, follow, share, crosspost, report, and read the
   comments in a side panel without leaving the lightbox.
 - Subreddits and multireddits are remembered as one page under every sort.

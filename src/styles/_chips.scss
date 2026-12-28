@@ -37,6 +37,15 @@ label.chip > input[type=checkbox] {
   transition: color 0.15s;
 }
 
+// A word inside a chip, beside its icon (PACE).
+.chip .cw {
+  margin: 0 2px 0 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .chip .ic b {
   font-size: 10px;
   font-weight: 700;

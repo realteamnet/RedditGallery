@@ -56,10 +56,11 @@ export function initOptions() {
     store.set('wide', cfg.wide);
     layoutCols();
   };
-  $<HTMLInputElement>('#nsfw').checked = cfg.blurNsfw;
+  // The chip reads NSFW and is lit while NSFW posts are shown as they are (not blurred).
+  $<HTMLInputElement>('#nsfw').checked = !cfg.blurNsfw;
   dom.app.classList.toggle('blur', cfg.blurNsfw);
   $<HTMLInputElement>('#nsfw').onchange = (e) => {
-    cfg.blurNsfw = (e.target as HTMLInputElement).checked;
+    cfg.blurNsfw = !(e.target as HTMLInputElement).checked;
     store.set('blurNsfw', cfg.blurNsfw);
     dom.app.classList.toggle('blur', cfg.blurNsfw);
     syncAutoplay();

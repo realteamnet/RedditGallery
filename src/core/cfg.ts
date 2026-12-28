@@ -16,7 +16,7 @@ export const cfg = {
                                            // lasts until the page is left and is not stored
   autoplayAll: store.get('autoplayAll', true),   // play every visible video/GIF tile at once
   galleryAuto: store.get('galleryAuto', true),   // auto-cycle multi-image posts
-  galleryMs: store.get('galleryMs', 1300),       // milliseconds between gallery images
+  galleryMs: store.get('galleryMs', 1333),       // milliseconds between gallery images
   barUp: store.get('barUp', false),              // header collapsed to a single line
   autoScroll: store.get('autoScroll', false),    // creep down the grid on its own
   scrollSpeed: store.get('scrollSpeed', 60),     // pixels per second

@@ -39,7 +39,7 @@
         <span class="gh">Grid</span>
         <label class="chip" title="Number of columns"><select id="cols" aria-label="Number of columns"></select></label>
         <label class="chip" hidden title="Widen landscape items: let wide pictures span two columns"><input id="wide" type="checkbox" aria-label="Widen landscape items"></label>
-        <label class="chip rd" title="Blur NSFW posts until you point at them (lit = blurred)"><input id="nsfw" type="checkbox" aria-label="Blur NSFW"></label>
+        <label class="chip rd" title="NSFW posts: lit = shown as they are, unlit = blurred until you point at them"><input id="nsfw" type="checkbox" aria-label="Show NSFW posts unblurred"></label>
         <label class="chip rd" hidden title="Link previews: include link posts that only have a preview picture"><input id="prev" type="checkbox" aria-label="Link previews"></label>
       </div>
       <div class="group">
@@ -49,8 +49,7 @@
       </div>
       <div class="group">
         <span class="gh">Auto-play</span>
-        <label class="chip" title="Gallery autoplay: step through the pictures of multi-image posts"><input id="gauto" type="checkbox" aria-label="Gallery autoplay"></label>
-        <label class="chip" title="Seconds between pictures"><select id="gms" aria-label="Seconds between pictures"></select></label>
+        <label class="chip" title="Gallery autoplay: step through the pictures of multi-image posts, at the chosen pace (click to turn it on or off)"><input id="gauto" type="checkbox" aria-label="Gallery autoplay"><b class="cw">Pace</b><select id="gms" aria-label="Seconds between pictures" title="Seconds between pictures"></select></label>
         <label class="chip" title="Autoscroll: move down the grid by itself, at the chosen speed"><input id="ascroll" type="checkbox" aria-label="Autoscroll">
           <select id="aspeed" aria-label="Scrolling speed">
             <option value="25">slow</option><option value="60">medium</option>
