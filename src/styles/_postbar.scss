@@ -1,0 +1,165 @@
+// Post actions (votes, save, comments, ...) and award icons.
+
+.postbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 6px auto 16px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.25s;
+}
+
+.acts, .menu {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.menu {
+  padding-left: 6px;
+  margin-left: 2px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.menu .pa {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.menu .pa .t {
+  display: none;
+}
+
+.pa {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #b4b6bc;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pa:hover, .pa:focus-visible {
+  color: var(--text);
+  background: var(--ctl-h);
+}
+
+.pa svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  fill: currentColor;
+}
+
+.pa .t {
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+.pa.on {
+  color: var(--acc);
+  border-color: rgba(233, 180, 76, 0.35);
+  background: rgba(233, 180, 76, 0.1);
+}
+
+.pa.down.on {
+  color: #7fb2f0;
+  border-color: rgba(127, 178, 240, 0.35);
+  background: rgba(127, 178, 240, 0.1);
+}
+
+.pa.busy {
+  opacity: 0.6;
+}
+
+.votes {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 2px;
+  border-radius: 999px;
+  background: var(--ctl);
+}
+
+.votes .pa {
+  padding: 0 10px;
+  border: 0;
+}
+
+.votes .pa .t {
+  display: none;
+}
+
+.votes .pa.on {
+  background: transparent;
+}
+
+.score {
+  min-width: 34px;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  cursor: default;
+}
+
+.score.up {
+  color: var(--acc);
+}
+
+.score.down {
+  color: #7fb2f0;
+}
+
+.awards {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.awards img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.awards span {
+  margin-left: 2px;
+  font-size: 11.5px;
+  color: #e8c77a;
+}
+
+.meta .awards {
+  margin-top: 4px;
+}
+
+.tile .meta .awards img {
+  position: static;
+  width: 14px;
+  height: 14px;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+
+.meta .awards span {
+  margin: 0 0 0 2px;
+}

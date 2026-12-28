@@ -1,0 +1,65 @@
+// The report panel and the toast.
+
+.panel {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  width: min(360px, 100% - 32px);
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.25s;
+}
+
+.panel .head {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.panel .buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+#reportSend {
+  background: #d9634c;
+  border-color: #d9634c;
+  color: #fff;
+  font-weight: 600;
+}
+
+.lb.idle .panel {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toast {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  bottom: 80px;
+  transform: translate(-50%, 6px);
+  background: rgba(31, 32, 36, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 13px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

@@ -1,0 +1,26 @@
+// The gallery itself. The colours are custom properties here: every surface uses them.
+
+.app {
+  --bg:#17181b;
+  --panel:#1f2024;
+  --ctl:#2a2c31;
+  --ctl-h:#34373d;
+  --line:#393c42;
+  --text:#ece9e3;
+  --mute:#9a9ca3;
+  --faint:#6c6f76;
+  --acc:#e9b44c;
+  --acc-ink:#1c1d20;
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  font: 14px / 1.4 "Avenir Next", "Segoe UI Variable", system-ui, sans-serif;
+}
+
+.app.open {
+  display: flex;
+}

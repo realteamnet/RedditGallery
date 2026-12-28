@@ -1,0 +1,164 @@
+// The expanded view: backdrop, stage, sizing modes, zoom, and the slide animation.
+
+.lb {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--bg);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  touch-action: pan-x pan-y;
+}
+
+.amb {
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  background: var(--amb, none) center / cover no-repeat;
+  filter: blur(70px) saturate(1.6) brightness(0.38);
+  pointer-events: none;
+}
+
+.amb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(8, 8, 10, 0.55));
+}
+
+.lb.open {
+  display: flex;
+}
+
+.app:has(.lb.open) .scroller {
+  visibility: hidden;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 8px 12px 58px;
+  overflow: auto;
+  touch-action: pan-x pan-y;
+}
+
+.stage > img, .stage > video {
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  transform-origin: 0 0;
+}
+
+.stage.fit-width > img, .stage.fit-width > video {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+.stage.fit-actual > img, .stage.fit-actual > video {
+  max-width: none;
+  max-height: none;
+}
+
+.stage.fit-fit > img, .stage.fit-fit > video {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  box-shadow: none;
+}
+
+.stage.fit-fill {
+  padding: 0;
+  overflow: hidden;
+}
+
+.stage.fit-fill > img, .stage.fit-fill > video {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.stage.zoomed {
+  overflow: visible;
+  clip-path: inset(0 0 -100vh 0);
+  cursor: grab;
+  touch-action: none;
+}
+
+.stage.zoomed.panning {
+  cursor: grabbing;
+}
+
+.stage.sliding {
+  overflow: hidden;
+}
+
+.stage > .ghost {
+  position: absolute;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+}
+
+.stage > .in-next {
+  animation: rg-in-next 0.28s ease-out;
+}
+
+.stage > .in-prev {
+  animation: rg-in-prev 0.28s ease-out;
+}
+
+.stage > .out-next {
+  animation: rg-out-next 0.28s ease-out forwards;
+}
+
+.stage > .out-prev {
+  animation: rg-out-prev 0.28s ease-out forwards;
+}
+
+@keyframes rg-in-next {
+  from {
+    translate: 60vw 0;
+    opacity: 0;
+  }
+}
+@keyframes rg-in-prev {
+  from {
+    translate: -60vw 0;
+    opacity: 0;
+  }
+}
+@keyframes rg-out-next {
+  to {
+    translate: -60vw 0;
+    opacity: 0;
+  }
+}
+@keyframes rg-out-prev {
+  to {
+    translate: 60vw 0;
+    opacity: 0;
+  }
+}
+.stage > video {
+  cursor: pointer;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lb.vid .amb {
+  display: none;
+}

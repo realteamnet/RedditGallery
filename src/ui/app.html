@@ -1,0 +1,122 @@
+
+<button class="fab" title="Open gallery (Alt+G). Drag to move it." aria-label="Gallery"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="8" rx="1.3"/><rect x="9" y="1" width="6" height="5" rx="1.3"/><rect x="1" y="11" width="6" height="4" rx="1.3"/><rect x="9" y="8" width="6" height="7" rx="1.3"/></svg><span class="fl">Gallery</span><span class="fu" hidden></span></button>
+<div class="app">
+  <header>
+    <span class="brand keep"><i></i>Gallery<small id="ver"></small><button id="navBack" class="hop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button><span id="where"></span><button id="navFwd" class="hop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16.5 12l-7 7"/></svg></button></span>
+    <div class="end keep">
+      <span id="count" class="dim"></span>
+      <button id="update" class="primary" title="A newer version is available. Opens it so your userscript manager can install it." hidden></button>
+    </div>
+    <div class="win keep">
+      <button id="barToggle" class="icon" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg></button>
+      <button id="close" class="icon" title="Exit gallery view and go back to the page (Esc)" aria-label="Exit gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="opts">
+      <div class="group rd">
+        <span class="gh">Feeds</span>
+        <select id="feeds" title="Go to one of your saved feeds"></select>
+        <button id="saveFeed" class="chip" title="Save this page as a feed" aria-label="Save this page as a feed"></button>
+        <button id="delFeed" class="chip" title="Delete the selected saved feed" aria-label="Delete the selected saved feed"></button>
+        <button id="refresh" class="chip" title="Reload the page (shift-click to fetch the listing again without reloading)" aria-label="Reload"></button>
+      </div>
+      <div class="group">
+        <span class="gh">Filter &amp; sort</span>
+        <select id="sort" class="rd" title="Sort">
+          <option value="">default order</option><option>hot</option><option>new</option>
+          <option>top</option><option>rising</option><option>controversial</option>
+        </select>
+        <select id="time" class="rd" title="Time range" hidden>
+          <option value="hour">past hour</option><option value="day">past day</option>
+          <option value="week">past week</option><option value="month">past month</option>
+          <option value="year">past year</option><option value="all">all time</option>
+        </select>
+        <select id="filter" title="Media type">
+          <option value="all">all media</option><option value="videos">videos</option>
+          <option value="animated">animated</option><option value="gifs">gifs</option><option value="pictures">pictures</option>
+        </select>
+      </div>
+      <div class="group">
+        <span class="gh">Grid</span>
+        <label class="chip" title="Number of columns"><select id="cols" aria-label="Number of columns"></select></label>
+        <label class="chip" title="Widen landscape items: let wide pictures span several columns"><input id="wide" type="checkbox" aria-label="Widen landscape items"></label>
+        <label class="chip rd" title="Blur NSFW posts until you point at them (lit = blurred)"><input id="nsfw" type="checkbox" aria-label="Blur NSFW"></label>
+        <label class="chip rd" hidden title="Link previews: include link posts that only have a preview picture"><input id="prev" type="checkbox" aria-label="Link previews"></label>
+      </div>
+      <div class="group">
+        <span class="gh">Playback</span>
+        <button id="mute" class="chip" aria-pressed="false"></button>
+        <label class="chip" title="Autoplay all: play every video and GIF on screen at once"><input id="autoall" type="checkbox" aria-label="Autoplay all videos"></label>
+      </div>
+      <div class="group">
+        <span class="gh">Auto-play</span>
+        <label class="chip" title="Gallery autoplay: step through the pictures of multi-image posts"><input id="gauto" type="checkbox" aria-label="Gallery autoplay"></label>
+        <label class="chip" title="Seconds between pictures"><select id="gms" aria-label="Seconds between pictures"></select></label>
+        <label class="chip" title="Autoscroll: move down the grid by itself, at the chosen speed"><input id="ascroll" type="checkbox" aria-label="Autoscroll">
+          <select id="aspeed" aria-label="Scrolling speed">
+            <option value="25">slow</option><option value="60">medium</option>
+            <option value="120">fast</option><option value="240">faster</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+  <div class="scroller"><div class="grid"></div><div class="status"></div></div>
+  <div class="lb">
+    <div class="amb"></div>
+    <div class="toolbar">
+      <div class="cap"></div>
+      <div class="group vo">
+        <select id="tbSpeed" title="Video playback speed">
+          <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option>
+          <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+        </select>
+        <button id="tbLoop" class="tbi"></button>
+      </div>
+      <span class="sep vo"></span>
+      <div class="group">
+        <select id="tbFit" title="How media is sized (Z fills the screen)">
+          <option value="contain">fit screen</option><option value="fit">scale to fit</option>
+          <option value="fill">fill screen</option>
+          <option value="width">fit width</option><option value="actual">actual size</option>
+        </select>
+        <button id="tbCaption" class="tbi" title="Show or hide the details (title, subreddit, age)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.6v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <button id="lbRefresh" class="tbi" title="Reload the page (shift-click to fetch the listing again without reloading)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <button class="lbclose" title="Back to the grid (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Back to grid</span></button>
+    </div>
+    <div class="panel" id="reportBox" hidden>
+      <div class="head">Report this post to the moderators</div>
+      <select id="reportReason"></select>
+      <input id="reportText" type="text" placeholder="More detail (optional)" spellcheck="false">
+      <div class="buttons"><button id="reportCancel">Cancel</button><button id="reportSend">Send report</button></div>
+    </div>
+    <div class="stage"></div>
+    <div class="vc">
+      <button class="nav prev jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
+      <button class="nav prev step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16.5 12l-7 7"/></svg></button>
+      <button id="vcPlay" class="tbi vo"></button>
+      <span id="vcNow" class="vt vo">0:00</span>
+      <span id="vcInfo" class="vt"></span>
+      <div class="vseek vo" role="slider" aria-label="Position in the video"><i class="vbuf"></i><i class="vpos"></i><i class="vknob"></i></div>
+      <span id="vcDur" class="vt vo">0:00</span>
+      <span class="volw vo"><button id="tbMute" class="tbi" title="Mute or unmute (M)"></button><div class="volpop" hidden><div class="vtrack"><div class="vfill"></div></div></div></span>
+      <button id="vcFull" class="tbi" title="Fullscreen (F)"></button>
+      <button class="nav next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5 16.5 12l-7 7"/></svg></button>
+      <button class="nav next jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l7 7-7 7M12 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="postbar rd"><span class="acts"></span><span class="menu"></span></div>
+    <aside class="cmts rd" id="cmts" hidden>
+      <div class="cmh">
+        <b id="cmTitle">Comments</b>
+        <select id="cmSort" title="Comment order">
+          <option value="confidence">best</option><option value="top">top</option><option value="new">new</option>
+          <option value="controversial">controversial</option><option value="old">old</option><option value="qa">Q&amp;A</option>
+        </select>
+        <a id="cmOpen" target="_blank" rel="noopener noreferrer" title="Open the thread on Reddit">Reddit ↗</a>
+        <button id="cmClose" class="icon" title="Close comments (C or Esc)">✕</button>
+      </div>
+      <div class="cml" id="cmList"></div>
+    </aside>
+  </div>
+  <div class="toast"></div>
+</div>

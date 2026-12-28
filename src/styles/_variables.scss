@@ -1,0 +1,9 @@
+// Build-time values. Colours are not here: they are CSS custom properties on .app
+// (see _app.scss), so they can be changed while the script runs.
+$phone: 700px;
+
+@mixin phone {
+  @media (max-width: $phone) {
+    @content;
+  }
+}

@@ -1,0 +1,93 @@
+// Option chips: an icon, with the checkbox hidden inside the label.
+
+.chip {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--ctl);
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  background: var(--ctl-h);
+}
+
+label.chip:has(> input[type=checkbox]) {
+  position: relative;
+  padding-left: 11px;
+}
+
+label.chip > input[type=checkbox] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.chip .ic {
+  display: inline-flex;
+  flex: none;
+  color: var(--mute);
+  transition: color 0.15s;
+}
+
+.chip .ic b {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.chip svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.chip:hover .ic, button.chip:hover {
+  color: var(--text);
+}
+
+button.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  color: var(--mute);
+}
+
+label.chip:has(> input:checked) .ic {
+  color: var(--acc);
+}
+
+label.chip:has(> input:checked) {
+  border-color: rgba(233, 180, 76, 0.45);
+  background: rgba(233, 180, 76, 0.1);
+  color: #f4e4c1;
+}
+
+label.chip:has(> input:focus-visible) {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px rgba(233, 180, 76, 0.18);
+}
+
+.chip select {
+  height: 24px;
+  margin-right: -8px;
+  padding: 0 24px 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  background-color: rgba(0, 0, 0, 0.22);
+  border-color: transparent;
+  background-position: right 8px center;
+}
+
+button.chip {
+  font-weight: 500;
+}

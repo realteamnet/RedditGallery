@@ -1,0 +1,135 @@
+// The Gallery button: a tab docked at the top edge, or a round button when it floats.
+
+.fab {
+  position: fixed;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  height: auto;
+  display: flex;
+  align-items: center;
+  font: 600 13px / 1 "Avenir Next", "Segoe UI Variable", system-ui, sans-serif;
+  color: #1c1d20;
+  background: #e9b44c;
+  border: 0;
+  border-radius: 0 0 10px 10px;
+  padding: 3px 11px 4px;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+  opacity: 0.8;
+  transition: opacity 0.15s, padding 0.18s;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 0;
+}
+
+.fab svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  pointer-events: none;
+  flex: none;
+}
+
+.fab .fl, .fab .fu {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width 0.18s, opacity 0.15s, margin 0.18s, padding 0.18s;
+}
+
+.fab .fu {
+  font-size: 11px;
+  border-radius: 999px;
+  background: #1c1d20;
+  color: #f0c666;
+}
+
+.fab:is(:hover, :focus-visible, .drag) {
+  opacity: 1;
+  padding: 7px 14px 8px;
+  background: #f0c266;
+}
+
+.fab:is(:hover, :focus-visible, .drag) .fl {
+  max-width: 90px;
+  opacity: 1;
+  margin-left: 7px;
+}
+
+.fab:is(:hover, :focus-visible, .drag) .fu {
+  max-width: 150px;
+  opacity: 1;
+  margin-left: 9px;
+  padding: 4px 9px;
+}
+
+.fab .fu:hover {
+  background: #000;
+  color: #fff;
+}
+
+.fab.free {
+  border-radius: 999px;
+  padding: 7px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+  transform-origin: 50% 50%;
+}
+
+.fab.free:is(:hover, :focus-visible, .drag) {
+  padding: 8px 14px;
+}
+
+.fab.drag {
+  cursor: grabbing;
+  transition: none;
+}
+
+.fab.new::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5484d;
+  box-shadow: 0 0 0 2px #1c1d20;
+}
+
+.fab.new {
+  animation: wg-jig 5s ease-in-out 3;
+}
+
+.fab.new:is(:hover, .drag) {
+  animation: none;
+}
+
+@keyframes wg-jig {
+  0%, 14%, 100% {
+    transform: none;
+  }
+  2% {
+    transform: rotate(-11deg);
+  }
+  4.5% {
+    transform: rotate(9deg);
+  }
+  7% {
+    transform: rotate(-7deg);
+  }
+  9.5% {
+    transform: rotate(4deg);
+  }
+  12% {
+    transform: rotate(-2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fab.new {
+    animation: none;
+  }
+}

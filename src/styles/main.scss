@@ -1,0 +1,17 @@
+// All the gallery's styles, compiled by build.mjs into one string that goes into the
+// shadow root. The order matters: later partials win over earlier ones.
+@use 'base';
+@use 'fab';
+@use 'app';
+@use 'header';
+@use 'controls';
+@use 'chips';
+@use 'grid';
+@use 'lightbox';
+@use 'toolbar';
+@use 'mediabar';
+@use 'caption';
+@use 'postbar';
+@use 'comments';
+@use 'panels';
+@use 'phone';

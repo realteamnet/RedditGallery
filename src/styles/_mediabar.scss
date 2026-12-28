@@ -1,0 +1,114 @@
+// The bar under the media: arrows, play, seek, time, volume, fullscreen.
+
+.vc {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.vc .tbi {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border-color: transparent;
+  background: transparent;
+  color: #f3f1ec;
+}
+
+.vc .tbi:hover {
+  background: var(--ctl-h);
+}
+
+.vc .tbi.none, .vc .tbi.none:hover {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.vc .tbi svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.vt {
+  flex: none;
+  min-width: 36px;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+.vseek {
+  position: relative;
+  flex: 1;
+  min-width: 40px;
+  height: 26px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.vseek::before, .vseek i {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 3px;
+}
+
+.vseek::before {
+  right: 0;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.vbuf, .vpos {
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.vbuf {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.vpos {
+  background: var(--acc);
+}
+
+.vseek .vknob {
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+}
+
+.vc.wait .vseek::before {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12)) 0 0 / 200% 100%;
+  animation: wg-wait 1s linear infinite;
+}
+
+@keyframes wg-wait {
+  to {
+    background-position: -200% 0;
+  }
+}

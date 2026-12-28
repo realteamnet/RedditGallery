@@ -8,7 +8,7 @@ with infinite scroll and a lightbox.
 - **Reddit**: full support — any listing (subreddit, user, search, multireddit, front
   page), sorting, saved feeds, votes, comments.
 
-[![Install Web Gallery View](https://img.shields.io/badge/Install-WebGalleryView.user.js-2ea44f?style=for-the-badge&logo=greasyfork&logoColor=white)](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js)
+[![Install Web Gallery View](https://img.shields.io/badge/Install-WebGalleryView.user.js-2ea44f?style=for-the-badge&logo=greasyfork&logoColor=white)](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js)
 
 One click installs it if a userscript manager (Violentmonkey, Tampermonkey,
 Greasemonkey) is loaded.
@@ -17,11 +17,27 @@ Greasemonkey) is loaded.
 
 | File | What it is |
 | --- | --- |
-| [WebGalleryView.user.js](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js) | **Install this.** The gallery for Reddit and for any site you enable it on. |
-| [RedditGallery.user.js](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/RedditGallery.user.js) | Reddit-only edition: the same gallery code, running on reddit.com and nowhere else. |
+| [dist/WebGalleryView.user.js](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js) | **Install this.** The gallery, built from the TypeScript in `src/`. Versions count from 0.1.1. |
+| `WebGalleryView.user.js` (top folder) | Not the gallery any more. It is what the old install address serves (version 3.10.0): a notice that offers the new script and a settings file to take along. |
+| `src/` | The source: TypeScript, one function per file, styles as SCSS. |
 
-Both are ordinary userscripts. Your userscript manager updates them on its own schedule,
-and the script marks its Gallery button when this repository has a newer version. Install only one; if both are installed, only one runs on a page.
+The script is an ordinary userscript. Your userscript manager updates it on its own
+schedule, and the script marks its Gallery button when this repository has a newer version.
+
+### Coming from 3.9 or earlier
+
+The new script is a separate script for your userscript manager (it has its own
+`@namespace`, and its version numbers start again at 0.1), so it does not replace the
+old one by itself and it starts with fresh settings:
+
+1. Let the old script update to 3.10.0. It shows a notice on the sites you used it on.
+2. Press **Export settings** in the notice and keep the file.
+3. Press **Install the new version** and confirm in your manager.
+4. In the new script: manager menu, **Export / import settings**, import the file.
+5. Remove the old copy (version 3.10.0) in your manager.
+
+The Reddit-only edition (`RedditGallery.user.js`) is gone. Install the script above
+instead; it does nothing on a site until you switch it on there, and it is on for Reddit.
 
 ## Install
 
@@ -33,8 +49,7 @@ and the script marks its Gallery button when this repository has a newer version
    - [Other browsers and beta versions](https://violentmonkey.github.io/get-it/)
 
    Tampermonkey and Greasemonkey should also work.
-2. Click **[Install Web Gallery View](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/WebGalleryView.user.js)**
-   (or the Reddit-only file above): the manager opens its install page.
+2. Click **[Install Web Gallery View](https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js)**: the manager opens its install page.
 3. Confirm.
 
 ## Use
@@ -157,3 +172,32 @@ Everything runs in your browser. On Reddit it uses Reddit's own `.json` endpoint
 your session, so private multireddits work. On other sites it only reads the page you
 are on and same-site "next" pages. The UI lives in a shadow DOM so the site's styles
 cannot interfere.
+
+## Development
+
+The script is built from `src/` into `dist/WebGalleryView.user.js`. Everything that
+belongs to the build is in `src/` too (`package.json`, `tsconfig.json`, `build.mjs`,
+`.oxlintrc.json`), so the commands below are run there: `cd src`. The tools are
+installed globally, there is no `node_modules` folder:
+
+```
+npm install -g typescript esbuild sass oxlint
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Bundle `src/` into `dist/WebGalleryView.user.js` (esbuild; SCSS through sass). |
+| `npm run watch` | The same, again on every change. |
+| `npm run typecheck` | `tsc --noEmit`. |
+| `npm run lint` | `oxlint` over `src/`. |
+| `npm run check` | Type check and lint. |
+| `npm run all` | Check, then build. |
+
+- `src/WebGalleryView.user.ts` is the entry and holds the userscript header. The version
+  is the one in `package.json`; the build writes it into the header.
+- One function per file, in a folder for its part of the script (`grid`, `tiles`,
+  `video`, `lightbox`, `header`, ...). `src/main.ts` sets the gallery up, in order.
+- Sites are plugins in `src/plugins/sites/<name>/`. `src/plugins/sites/sites.ts` lists
+  them with a test for the host name; a page gets the first that matches, and the
+  `generic` one otherwise.
+- Styles are SCSS partials in `src/styles/`, the markup is `src/ui/app.html`.

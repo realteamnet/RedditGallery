@@ -1,0 +1,114 @@
+// Narrow screens.
+@use 'variables' as *;
+
+@include phone {
+  header {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .brand {
+    flex: 1 1 100%;
+    min-height: 32px;
+    box-sizing: border-box;
+    padding-right: 82px;
+  }
+  .bar-up header {
+    padding-right: 86px;
+  }
+  .bar-up .brand {
+    flex: 0 0 auto;
+    min-height: 0;
+    font-size: 0;
+    gap: 0;
+    padding-right: 0;
+  }
+  .bar-up .brand small, .bar-up #count {
+    display: none;
+  }
+  #where {
+    max-width: none;
+    flex: 0 1 auto;
+  }
+  .win {
+    top: 8px;
+    right: 8px;
+  }
+  .bar-up .win {
+    top: 5px;
+  }
+  .end {
+    margin-left: 0;
+  }
+  .opts {
+    gap: 8px 14px;
+  }
+  .scroller {
+    padding: 6px;
+  }
+  .stage {
+    padding: 4px 8px 58px;
+  }
+  .vc {
+    gap: 3px;
+  }
+  .vt {
+    min-width: 30px;
+  }
+  .vc.four .nav, .vc.four .tbi {
+    width: 30px;
+  }
+  .lb.vid .vc.four #vcNow {
+    display: none;
+  }
+  .stage.fit-fill {
+    padding: 0;
+  }
+  .pa .t {
+    display: none;
+  }
+  .pa {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .votes .pa {
+    width: auto;
+    padding: 0 10px;
+  }
+  .toolbar .lbclose span {
+    display: none;
+  }
+  .toolbar .lbclose {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .toolbar {
+    padding-right: 16px;
+  }
+  .toolbar:has(.cap[hidden]) {
+    padding-right: 60px;
+  }
+  .cap {
+    padding-right: 44px;
+    box-sizing: border-box;
+  }
+  .postbar {
+    margin-bottom: 10px;
+    border-radius: 22px;
+  }
+  .menu {
+    border-left: 0;
+    padding-left: 0;
+    margin-left: 0;
+  }
+  .lb.cmt {
+    padding-right: 0;
+  }
+  .lb.cmt .next {
+    right: 6px;
+  }
+  .cmts {
+    width: 100%;
+  }
+}
