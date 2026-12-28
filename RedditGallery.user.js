@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Reddit Gallery View
 // @namespace    https://violentmonkey.github.io/
-// @version      3.9.8
+// @version      3.9.9
 // @description  Show any Reddit page (subreddit, user, search, custom feed / multireddit, front page) as a media gallery with infinite scroll and a lightbox.
 // @icon         https://www.redditstatic.com/shreddit/assets/favicon/192x192.png
 // @homepageURL  https://github.com/realteamnet/RedditGallery
@@ -586,12 +586,11 @@ button.chip{font-weight:500}
 .vfill::after{content:"";position:absolute;left:50%;top:0;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .stage>video{cursor:pointer;border-radius:0;box-shadow:none}
 .lb.vid .amb{display:none}
-.lb.vid .stage{padding-bottom:48px}
+.lb.vid .stage{padding-bottom:58px}
 .lb.vid .stage.fit-fill{padding-bottom:0}
 #ver{cursor:pointer}
 #ver:hover{color:var(--acc)}
-.vc{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:4px 6px;border-radius:0 0 10px 10px;background:#1c1d21;border:1px solid #2e3036}
-.vc.dock{border-radius:0;border-width:1px 0}
+.vc{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:4px 6px;border-radius:999px;background:#1c1d21;border:1px solid #2e3036;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .vc .tbi{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border-color:transparent;background:transparent;color:#f3f1ec}
 .vc .tbi:hover{background:rgba(255,255,255,.14)}
 .vc .tbi.none,.vc .tbi.none:hover{opacity:.35;cursor:not-allowed;background:transparent}
@@ -1933,29 +1932,26 @@ button.chip{font-weight:500}
   // there is free room below it (a landscape picture on a portrait screen), they go under
   // the media instead. Offsets, not client rectangles: those move with the slide animation
   // and the zoom.
-  // The video's control bar is attached to the bottom edge of the video, as wide as the
-  // video. While zoomed the video no longer has a visible bottom edge, so the bar becomes a
-  // toolbar across the whole width at the bottom (just above the post buttons) until the
-  // zoom is undone.
+  // The video's control bar floats just under the bottom edge of the video, as wide as the
+  // video. While zoomed the video no longer has a visible bottom edge, so the bar floats
+  // along the bottom of the stage (just above the post buttons) until the zoom is undone.
   function placeVc() {
     const v = lbVideo();
     if (!v) return 0;
-    const h = vc.offsetHeight || 44, lo = stage.offsetLeft, hi = stage.offsetLeft + stage.offsetWidth;
-    const floor = stage.offsetTop + stage.offsetHeight - h;
-    let w = hi - lo, cx = (lo + hi) / 2, top = floor;
-    const docked = !(v.offsetWidth && !stage.classList.contains('zoomed'));
-    if (!docked) {
+    const h = vc.offsetHeight || 44, lo = stage.offsetLeft + 12, hi = stage.offsetLeft + stage.offsetWidth - 12;
+    const floor = stage.offsetTop + stage.offsetHeight - h - 6;
+    let w = Math.min(900, hi - lo), cx = (lo + hi) / 2, top = floor;
+    if (v.offsetWidth && !stage.classList.contains('zoomed')) {
       w = clamp(v.offsetWidth, Math.min(320, hi - lo), hi - lo);
       cx = stage.offsetLeft + v.offsetLeft + v.offsetWidth / 2;
-      top = Math.min(stage.offsetTop + v.offsetTop + v.offsetHeight, floor);
+      top = Math.min(stage.offsetTop + v.offsetTop + v.offsetHeight + 6, floor);
     }
-    vc.classList.toggle('dock', docked);
     seekW = 0;                                        // its track may have a new width
     seekPx = -1;
     vc.style.width = w + 'px';
     vc.style.left = clamp(cx - w / 2, lo, Math.max(lo, hi - w)) + 'px';
     vc.style.top = top + 'px';
-    return h;
+    return h + 6;
   }
 
   function placeNav() {

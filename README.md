@@ -103,7 +103,7 @@ version. Install only one; if both are installed, only one runs on a page.
   video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit/fill,
   fullscreen. Videos have the gallery's own controls in a bar attached to the bottom edge
   of the video (play / pause, time, seek bar, fullscreen), the same in every browser; a
-  click on the video or Space also plays and pauses. While zoomed in, that bar becomes a toolbar across the bottom of the screen, above the post buttons. On a tall screen the arrows move below a wide picture
+  click on the video or Space also plays and pauses. While zoomed in, that bar floats at the bottom of the screen, above the post buttons. On a tall screen the arrows move below a wide picture
   instead of covering its sides.
 - Looks for a newer version at most every 15 minutes. When there is one, the Gallery
   button gets a red dot and jiggles a few times; point at it and choose **Update to …**
