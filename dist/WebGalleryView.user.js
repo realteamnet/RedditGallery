@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://github.com/realteamnet/RedditGallery
-// @version      0.1.6
+// @version      0.1.7
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it for, with full support for Reddit (posts, votes, comments, saved feeds).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js
@@ -575,6 +575,10 @@
   function drawZoom() {
     const m = media();
     if (m && st.zoom !== 1) {
+      if (!dom.stage.classList.contains("zoomed")) {
+        st.panX -= dom.stage.scrollLeft;
+        st.panY -= dom.stage.scrollTop;
+      }
       const lim = (pan, at, size, view) => size > view ? clamp(pan, view - size - at, -at) : clamp(pan, -at, view - size - at);
       st.panX = lim(st.panX, m.offsetLeft, m.offsetWidth * st.zoom, dom.stage.clientWidth);
       st.panY = lim(st.panY, m.offsetTop, m.offsetHeight * st.zoom, dom.lb.clientHeight - dom.stage.offsetTop);
@@ -3222,7 +3226,7 @@
       }
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const canScroll = dy > 0 ? dom.stage.scrollTop + dom.stage.clientHeight < dom.stage.scrollHeight - 1 : dom.stage.scrollTop > 0;
-      if (st.zoom === 1 && dom.stage.contains(t) && canScroll) return;
+      if (WHEEL_STEPS && st.zoom === 1 && dom.stage.contains(t) && canScroll) return;
       const m = media(), r = m?.getBoundingClientRect();
       if (!WHEEL_STEPS || st.zoom !== 1 || r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
         e.preventDefault();
@@ -3265,7 +3269,18 @@
       st.panned = false;
     }, true);
     dom.stage.addEventListener("pointerdown", (e) => {
-      if (st.zoom === 1 || e.button || st.pinch) return;
+      if (e.button || st.pinch) return;
+      if (st.zoom === 1) {
+        if (e.pointerType !== "mouse" || e.composedPath()[0] === dom.stage || dom.stage.scrollHeight <= dom.stage.clientHeight + 1) return;
+        e.preventDefault();
+        st.drag = { scroll: true, top: dom.stage.scrollTop, left: dom.stage.scrollLeft, sx: e.clientX, sy: e.clientY };
+        dom.stage.classList.add("panning");
+        try {
+          dom.stage.setPointerCapture(e.pointerId);
+        } catch {
+        }
+        return;
+      }
       e.preventDefault();
       st.drag = { x: e.clientX - st.panX, y: e.clientY - st.panY, sx: e.clientX, sy: e.clientY };
       dom.stage.classList.add("panning");
@@ -3276,6 +3291,11 @@
     });
     dom.stage.addEventListener("pointermove", (e) => {
       if (!st.drag || st.pinch) return;
+      if (st.drag.scroll) {
+        dom.stage.scrollTop = st.drag.top - (e.clientY - st.drag.sy);
+        dom.stage.scrollLeft = st.drag.left - (e.clientX - st.drag.sx);
+        return;
+      }
       st.panX = e.clientX - st.drag.x;
       st.panY = e.clientY - st.drag.y;
       drawZoom();

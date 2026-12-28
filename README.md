@@ -119,7 +119,7 @@ nothing on another site until you switch it on there.
   On a video a quick flick steps and a slower slide scrubs through it. Double click
   or double tap a picture or video to zoom in on that spot, drag to pan, and triple click
   or click beside it to zoom back out. Pinching with two fingers zooms the picture or
-  video itself, not the page. The mouse wheel zooms the same way (up to 10×); zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit the screen or the width,
+  video itself, not the page. The mouse wheel zooms the same way (up to 10×), in both sizing modes; a picture fitted to the width that is taller than the screen is moved by dragging it; zoomed media shows behind the bars at the bottom. Empty space, including beside the title, closes the view. Also loop, fit the screen or the width,
   fullscreen. On a video the media bar also has the gallery's own controls (play / pause,
   the seek bar with the two times, sound, fullscreen), the same in every browser; a
   click on the video or Space also plays and pauses.

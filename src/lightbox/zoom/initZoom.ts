@@ -20,9 +20,10 @@ export function initZoom() {
       return;
     }
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    // A picture taller than the screen (width / actual size) scrolls to its end first.
+    // With WHEEL_STEPS a picture taller than the screen (fit width) scrolls to its end first.
+    // Without it the wheel always zooms; such a picture is moved by dragging it.
     const canScroll = dy > 0 ? dom.stage.scrollTop + dom.stage.clientHeight < dom.stage.scrollHeight - 1 : dom.stage.scrollTop > 0;
-    if (st.zoom === 1 && dom.stage.contains(t) && canScroll) return;
+    if (WHEEL_STEPS && st.zoom === 1 && dom.stage.contains(t) && canScroll) return;
     // The wheel zooms around the pointer, like a pinch. With WHEEL_STEPS it does so only
     // over the media and steps to the next / previous item beside it (meant to become a
     // desktop setting one day).
@@ -62,7 +63,16 @@ export function initZoom() {
   dom.lb.addEventListener('gesturestart', (e) => e.preventDefault());   // Safari's own page pinch
   dom.lb.addEventListener('pointerdown', () => { st.panned = false; }, true);   // a drag with no click after it
   dom.stage.addEventListener('pointerdown', (e) => {
-    if (st.zoom === 1 || e.button || st.pinch) return;
+    if (e.button || st.pinch) return;
+    if (st.zoom === 1) {
+      // Fit width: the mouse drags a picture that is taller than the view (touch scrolls it natively).
+      if (e.pointerType !== 'mouse' || e.composedPath()[0] === dom.stage || dom.stage.scrollHeight <= dom.stage.clientHeight + 1) return;
+      e.preventDefault();
+      st.drag = { scroll: true, top: dom.stage.scrollTop, left: dom.stage.scrollLeft, sx: e.clientX, sy: e.clientY };
+      dom.stage.classList.add('panning');
+      try { dom.stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      return;
+    }
     e.preventDefault();
     st.drag = { x: e.clientX - st.panX, y: e.clientY - st.panY, sx: e.clientX, sy: e.clientY };
     dom.stage.classList.add('panning');
@@ -70,6 +80,11 @@ export function initZoom() {
   });
   dom.stage.addEventListener('pointermove', (e) => {
     if (!st.drag || st.pinch) return;
+    if (st.drag.scroll) {
+      dom.stage.scrollTop = st.drag.top - (e.clientY - st.drag.sy);
+      dom.stage.scrollLeft = st.drag.left - (e.clientX - st.drag.sx);
+      return;
+    }
     st.panX = e.clientX - st.drag.x;
     st.panY = e.clientY - st.drag.y;
     drawZoom();
