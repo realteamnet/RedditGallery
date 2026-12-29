@@ -119,6 +119,21 @@ label.chip:has(> input:focus-visible) {
   background-position: right 8px center;
 }
 
+// The autoscroll speed is the same small box as the pace beside it: no arrow, centred text.
+.chip #aspeed {
+  width: 62px;
+  margin: 0 -8px 0 4px;
+  padding: 0 4px;
+  background-image: none;
+  text-align: center;
+  text-align-last: center;
+}
+
+.chip #aspeed:focus-visible {
+  border-color: var(--acc);
+  box-shadow: none;
+}
+
 button.chip {
   font-weight: 500;
 }
