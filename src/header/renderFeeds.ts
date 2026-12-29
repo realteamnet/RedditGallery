@@ -3,7 +3,7 @@ import { $ } from '../ui/select';
 
 export function renderFeeds(selected = '') {
   const sel = $<HTMLSelectElement>('#feeds');
-  sel.replaceChildren(new Option('Go to a saved feed…', ''));
+  sel.replaceChildren(new Option('Pick a feed…', ''));
   Object.keys(cfg.feeds).sort((a, b) => a.localeCompare(b)).forEach((name) => sel.append(new Option(name, name)));
   sel.value = selected;
 }

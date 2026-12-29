@@ -20,9 +20,9 @@
         <button id="refresh" class="chip" title="Reload the page (shift-click to fetch the listing again without reloading)" aria-label="Reload"></button>
       </div>
       <div class="group">
-        <span class="gh">Filter &amp; sort</span>
-        <select id="sort" class="rd" title="Sort">
-          <option value="">default order</option><option>hot</option><option>new</option>
+        <span class="gh rd">Order</span>
+        <select id="sort" class="rd" title="Order of the posts">
+          <option value="">hot</option><option>hot</option><option>new</option>
           <option>top</option><option>rising</option><option>controversial</option>
         </select>
         <select id="time" class="rd" title="Time range" hidden>
@@ -30,6 +30,7 @@
           <option value="week">past week</option><option value="month">past month</option>
           <option value="year">past year</option><option value="all">all time</option>
         </select>
+        <span class="gh">Type</span>
         <select id="filter" title="Media type">
           <option value="all">all media</option><option value="videos">videos</option>
           <option value="animated">animated</option><option value="gifs">gifs</option><option value="pictures">pictures</option>

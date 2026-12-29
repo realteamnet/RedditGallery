@@ -119,7 +119,7 @@
 }
 
 // Sound icons (header/sound/constants.ts): larger than the other icons; gold when the sound
-// is on, a red x when muted, all grey (.none) when there is no audio.
+// is on, one colour with an x when muted, all grey (.none) when there is no audio.
 #tbMute svg, #mute svg {
   width: 24px;
   height: 24px;
@@ -127,8 +127,4 @@
 
 #tbMute.on {
   color: var(--acc);
-}
-
-svg .x {
-  stroke: #ff6b5e;
 }

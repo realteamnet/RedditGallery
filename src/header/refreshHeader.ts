@@ -1,5 +1,6 @@
 import { SORTS } from '../plugins/sites/reddit/source/constants';
 import { currentSort } from '../plugins/sites/reddit/source/currentSort';
+import { defaultSort } from '../plugins/sites/reddit/source/defaultSort';
 import { S } from '../state/S';
 import { st } from '../state/st';
 import { $ } from '../ui/select';
@@ -17,7 +18,11 @@ export function refreshHeader() {
     b.setAttribute('aria-label', b.title);
   }
   const s = currentSort();
-  $<HTMLSelectElement>('#sort').value = SORTS.includes(s) && s !== 'best' ? s : '';
+  // The first entry is the page's own order, under its name; the entry of that name
+  // further down would be the same thing twice, so it is left out.
+  const sort = $<HTMLSelectElement>('#sort'), own = defaultSort();
+  for (const o of sort.options) { if (!o.value) o.textContent = own; else o.hidden = o.disabled = o.value === own; }
+  sort.value = SORTS.includes(s) && s !== 'best' && s !== own ? s : '';
   $<HTMLSelectElement>('#time').value = S.query.get('t') || 'day';
   $<HTMLSelectElement>('#time').hidden = !(s === 'top' || s === 'controversial');
 }

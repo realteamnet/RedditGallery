@@ -32,12 +32,13 @@ export const trail = (() => {
         t.arriving = false;
         write(t);
       } else {
-        // Reached some other way. Straight from the page the trail is on (a link the
-        // gallery did not handle): it goes on from there, so there is a way back.
-        let ref = null;
-        try { ref = new URL(document.referrer); } catch { /* no referrer */ }
-        const on = t.i >= 0 && !!ref && ref.origin === location.origin && keyOf(ref) === t.list[t.i].key;
-        const list = on ? t.list.slice(0, t.i + 1) : [];
+        // Reached some other way (a link the gallery did not handle, the site's own page
+        // change, which leaves document.referrer as it was). The browser's Back is held
+        // while a gallery is open, so the trail goes on from where it was: this page gets a
+        // way back. Landing on the neighbouring entry is a step along the trail, not a new page.
+        if (t.i >= 0 && t.list[t.i - 1]?.key === k) { write({ list: t.list, i: t.i - 1 }); return; }
+        if (t.i >= 0 && t.list[t.i + 1]?.key === k) { write({ list: t.list, i: t.i + 1 }); return; }
+        const list = t.i >= 0 ? t.list.slice(Math.max(0, t.i - 30), t.i + 1) : [];
         list.push({ key: k, href: location.href, text: '' });
         write({ list, i: list.length - 1 });
       }
