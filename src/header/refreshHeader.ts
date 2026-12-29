@@ -1,3 +1,4 @@
+import { renderFeeds } from './renderFeeds';
 import { SORTS } from '../plugins/sites/reddit/source/constants';
 import { currentSort } from '../plugins/sites/reddit/source/currentSort';
 import { defaultSort } from '../plugins/sites/reddit/source/defaultSort';
@@ -11,6 +12,7 @@ export function refreshHeader() {
   const here = st.site.where();
   $('#where').textContent = here.text;
   $('#where').title = here.title;
+  renderFeeds();                                    // on Reddit the label is the first entry of the feeds menu
   for (const [id, d, word] of [['#navBack', -1, 'Back'], ['#navFwd', 1, 'Forward']] as const) {
     const e = trail.peek(d), b = $(id);
     b.hidden = !e;

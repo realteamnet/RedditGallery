@@ -1,3 +1,6 @@
+import { cfg } from '../core/cfg';
+import { tileLoud } from './tileLoud';
+import { applyMute } from '../video/applyMute';
 import { setHTML } from '../core/setHTML';
 import { openLb } from '../lightbox/openLb';
 import { st } from '../state/st';
@@ -119,8 +122,10 @@ export function buildTile(post, items, first) {
     a.addEventListener('dragstart', (e) => { if (dragging) e.preventDefault(); });         // the tile is a link
 
     a._play = () => {
-      if (v || !active()) return;
+      if (!active()) return;
+      if (v) { if (v.paused) startVideo(v); return; }   // one that never started, or was stopped by the browser
       v = makeVideo(it, { small: true });
+      v.muted = !tileLoud(a);
       v.addEventListener('loadedmetadata', () => a.classList.add('seekable'));
       base.after(v);
       startVideo(v);
@@ -137,8 +142,8 @@ export function buildTile(post, items, first) {
   }
 
   // Not for touch: a tap would start a video only for the lightbox it opens to stop it again.
-  a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; if (st.heldTile !== a) holdTile(null); a._hover = true; if (a._vid) { a._play(); a._track(); } });
-  a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; a._hover = false; if (a._vid && !canAutoplay(a)) a._stop(); });
+  a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; if (st.heldTile !== a) holdTile(null); a._hover = true; if (a._vid) { a._play(); a._track(); } if (!cfg.muted) applyMute(); });
+  a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; a._hover = false; if (a._vid && !canAutoplay(a)) a._stop(); if (!cfg.muted) applyMute(); });
   a.addEventListener('click', (e) => {
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; // let modified clicks open the post
     e.preventDefault();

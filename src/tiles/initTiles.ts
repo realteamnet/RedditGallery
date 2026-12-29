@@ -1,3 +1,4 @@
+import { wake } from './wake';
 import { cfg } from '../core/cfg';
 import { navWatchStart } from '../gallery/navWatchStart';
 import { lbVideo } from '../lightbox/videobar/lbVideo';
@@ -6,8 +7,6 @@ import { S } from '../state/S';
 import { st } from '../state/st';
 import { canAutoplay } from './canAutoplay';
 import { holdTile } from './holdTile';
-import { restartGalleryTimer } from './restartGalleryTimer';
-import { syncAutoplay } from './syncAutoplay';
 import { dom } from '../ui/dom';
 import { startVideo } from '../video/startVideo';
 
@@ -34,9 +33,11 @@ export function initTiles() {
       (en.target as HTMLElement)._load();
     }
   }, { root: dom.scroller, rootMargin: '150% 0px' });
+  window.addEventListener('focus', wake);
+  window.addEventListener('pageshow', wake);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      S.tiles.forEach((t) => t.el._stop?.());
+      S.tiles.forEach((t) => { t.el._hover = false; t.el._stop?.(); });   // the pointer will not be where it was
       const v = dom.lb.classList.contains('open') && lbVideo();
       st.bgPaused = v && !v.paused ? v : null;
       st.bgPaused?.pause();
@@ -46,10 +47,9 @@ export function initTiles() {
       st.navTimer = null;
       return;
     }
-    syncAutoplay();
+    wake();
     if (st.bgPaused && st.bgPaused === lbVideo()) startVideo(st.bgPaused);
     st.bgPaused = null;
-    restartGalleryTimer();
     navWatchStart();
     maybeFill(false);
   });

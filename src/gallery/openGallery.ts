@@ -1,3 +1,4 @@
+import { wake } from '../tiles/wake';
 import { pageKey } from '../core/pageKey';
 import { tabFocus } from '../core/tabFocus';
 import { coverPage } from './coverPage';
@@ -22,6 +23,7 @@ export function openGallery(force = false) {
   document.documentElement.style.overflow = 'hidden';
   coverPage(true);
   pushGuard();
+  for (const ms of [1500, 4000]) setTimeout(wake, ms);   // again when the first tiles are in: a start that was refused or missed
   if (force || S.href !== pageKey()) {
     S.href = pageKey();
     const s = sourceFromLocation();

@@ -71,7 +71,7 @@ nothing on another site until you switch it on there.
 - The **×** at the top right (or Esc) leaves the gallery and returns to the page where
   you left off. The arrow next to it hides or shows the options; so does a double click
   on the bar. Hidden, the bar is a single line with the title, the page, the item count
-  and those two buttons. The options are grouped: Feeds, Filter & sort (order, time range,
+  and those two buttons. The options are grouped: Feeds, Order and Type (order, time range,
   media type), Grid, Playback, Auto-play.
 - The title bar shows which page the gallery is for, kept short: `r/pics`,
   `u/name/m/feed`, "front page", or on other sites the domain and the last part of the
@@ -98,9 +98,9 @@ nothing on another site until you switch it on there.
 ## Features
 
 - **Masonry grid** — wide pictures span two columns; new pages append
-  without reshuffling what is on screen. Pick the column count (on auto, a desktop window gets as many columns as put about three and a half landscape items in its height); landscape items take two columns where there are four or more.
+  without reshuffling what is on screen. Pick the column count (on auto, one column for about every 230px of width); landscape items take two columns where there are four or more.
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
-- **Playback** — global mute, autoplay all, gallery autoplay with a pace (1 to 5 seconds, or a number you type), and
+- **Playback** — with the sound on, only the tile under the pointer is heard; everything that plays by itself stops when you leave the tab and starts again when you come back; global mute, autoplay all, gallery autoplay with a pace (1 to 5 seconds, or a number you type), and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
   Stepping a multi-image tile with its own arrows stops that tile's slideshow; it runs
   again once the tile leaves the screen or you move on to another item.
