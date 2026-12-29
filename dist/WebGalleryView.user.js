@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://github.com/realteamnet/RedditGallery
-// @version      0.1.18
+// @version      0.1.19
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it for, with full support for Reddit (posts, votes, comments, saved feeds).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js
@@ -1350,7 +1350,8 @@
     loop: SVG(`<path d="M4 12a6 6 0 016-6h7M20 12a6 6 0 01-6 6H7" ${LINE}/><path d="M15 3l3 3-3 3M9 21l-3-3 3-3" ${LINE}/>`)
   };
   var OPT_ICON = {
-    cols: SVG('<rect x="3" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="16" rx="1.2"/><rect x="16.4" y="4" width="4.6" height="16" rx="1.2"/>'),
+    // The Gallery mark's staggered blocks, in one colour and three columns.
+    cols: SVG('<path d="M3 4h5v7H3zM3 12.5h5V20H3zM9.5 4h5v10h-5zM9.5 15.5h5V20h-5zM16 4h5v5h-5zM16 10.5h5V20h-5z"/>'),
     wide: SVG(`<rect x="2.5" y="6.5" width="19" height="11" rx="2" ${LINE}/><path d="M7 12h10M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5" ${LINE}/>`),
     nsfw: "<b>NSFW</b>",
     // a word: no icon says this better. Lit = shown unblurred

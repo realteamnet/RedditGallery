@@ -16,7 +16,8 @@ export const TB_ICON = {
 };
 
 export const OPT_ICON = {
-  cols: SVG('<rect x="3" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="16" rx="1.2"/><rect x="16.4" y="4" width="4.6" height="16" rx="1.2"/>'),
+  // The Gallery mark's staggered blocks, in one colour and three columns.
+  cols: SVG('<path d="M3 4h5v7H3zM3 12.5h5V20H3zM9.5 4h5v10h-5zM9.5 15.5h5V20h-5zM16 4h5v5h-5zM16 10.5h5V20h-5z"/>'),
   wide: SVG(`<rect x="2.5" y="6.5" width="19" height="11" rx="2" ${LINE}/><path d="M7 12h10M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5" ${LINE}/>`),
   nsfw: '<b>NSFW</b>',                                // a word: no icon says this better. Lit = shown unblurred
   prev: SVG(`<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1" ${LINE}/>`),
