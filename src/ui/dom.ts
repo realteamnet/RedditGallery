@@ -15,7 +15,7 @@ export const dom = {} as {
   colsSel: HTMLSelectElement;
   volPop: HTMLElement;
   tbMute: HTMLButtonElement;
-  gmsSel: HTMLSelectElement;
+  gmsSel: HTMLInputElement;
   tb: HTMLElement;
   vc: HTMLElement;
   vseek: HTMLElement;

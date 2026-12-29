@@ -1,6 +1,7 @@
 import { cfg } from '../core/cfg';
 import { store } from '../core/store';
-import { PACE_MAX, PACE_MIN } from './constants';
+import { PACES } from './constants';
+import { fillPace } from './fillPace';
 import { renderBar } from './renderBar';
 import { setPace } from './setPace';
 import { restartGalleryTimer } from '../tiles/restartGalleryTimer';
@@ -22,12 +23,18 @@ export function initPlayback() {
     store.set('galleryAuto', cfg.galleryAuto);
     restartGalleryTimer();
   };
+  // A combo box: the steps are offered in a list, any number of seconds can be typed.
+  $('#gmsList').append(...PACES.map((p) => new Option(p.text)));
   dom.gmsSel.onchange = () => {
-    if (dom.gmsSel.value !== 'custom') { setPace(+dom.gmsSel.value); return; }
-    // A number typed in: seconds, with a point or a comma. Anything else leaves the pace as it was.
-    const typed = parseFloat((prompt('Seconds between pictures (' + PACE_MIN / 1000 + ' to ' + PACE_MAX / 1000 + ')', String(cfg.galleryMs / 1000)) || '').replace(',', '.'));
-    setPace(typed > 0 ? typed * 1000 : cfg.galleryMs);
+    const text = dom.gmsSel.value.trim().replace(',', '.').replace(/\s*s$/i, '');
+    const step = PACES.find((p) => p.text === text || +p.text === +text), typed = parseFloat(text);
+    setPace(step ? step.ms : typed > 0 ? typed * 1000 : cfg.galleryMs);     // not a number: as it was
+    dom.gmsSel.blur();
   };
+  // The list only offers what matches the text in the box, so the box is emptied while it
+  // has the focus (the value stays visible as the placeholder) and filled again after.
+  dom.gmsSel.onfocus = () => { dom.gmsSel.value = ''; };
+  dom.gmsSel.onblur = () => fillPace();
   renderBar();
   $<HTMLButtonElement>('#barToggle').onclick = () => {
     cfg.barUp = !cfg.barUp;

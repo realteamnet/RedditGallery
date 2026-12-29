@@ -37,13 +37,35 @@ label.chip > input[type=checkbox] {
   transition: color 0.15s;
 }
 
-// A word inside a chip, beside its icon (PACE).
-.chip .cw {
-  margin: 0 2px 0 7px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+// A combo box in a chip (the pace): a text box with a list, and its unit.
+.chip .combo {
+  width: 54px;
+  height: 24px;
+  box-sizing: border-box;
+  margin-left: 8px;
+  padding: 0 4px 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+
+.chip .combo::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.chip .combo:focus {
+  outline: none;
+  border-color: var(--acc);
+}
+
+.chip .unit {
+  margin: 0 -2px 0 5px;
+  font-size: 12px;
+  color: var(--mute);
 }
 
 .chip .ic b {

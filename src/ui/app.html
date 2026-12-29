@@ -49,7 +49,7 @@
       </div>
       <div class="group">
         <span class="gh">Auto-play</span>
-        <label class="chip" title="Gallery autoplay: step through the pictures of multi-image posts, at the chosen pace (click to turn it on or off)"><input id="gauto" type="checkbox" aria-label="Gallery autoplay"><b class="cw">Pace</b><select id="gms" aria-label="Seconds between pictures" title="Seconds between pictures"></select></label>
+        <label class="chip" title="Gallery autoplay: step through the pictures of multi-image posts, at the chosen pace (click to turn it on or off)"><input id="gauto" type="checkbox" aria-label="Gallery autoplay"><input id="gms" class="combo" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" list="gmsList" aria-label="Seconds between pictures" title="Seconds between pictures: pick one or type a number"><datalist id="gmsList"></datalist><span class="unit">s</span></label>
         <label class="chip" title="Autoscroll: move down the grid by itself, at the chosen speed"><input id="ascroll" type="checkbox" aria-label="Autoscroll">
           <select id="aspeed" aria-label="Scrolling speed">
             <option value="25">slow</option><option value="60">medium</option>
