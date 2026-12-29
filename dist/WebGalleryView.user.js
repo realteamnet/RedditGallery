@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Web Gallery View
 // @namespace    https://github.com/realteamnet/RedditGallery
-// @version      0.1.16
+// @version      0.1.17
 // @description  Show a page's pictures, GIFs and videos as a media gallery with infinite scroll and a lightbox. Works best-effort on any site you enable it for, with full support for Reddit (posts, votes, comments, saved feeds).
 // @homepageURL  https://github.com/realteamnet/RedditGallery
 // @downloadURL  https://raw.githubusercontent.com/realteamnet/RedditGallery/main/dist/WebGalleryView.user.js
@@ -892,6 +892,8 @@
   var MAX_AUTO_COLS = 12;
   var MIN_AUTO_COL = 180;
   var AUTO_BY_ROWS = false;
+  var NARROW_COL = 230;
+  var WIDE_COL = 300;
 
   // src/grid/colCountByRows.ts
   function colCountByRows() {
@@ -912,7 +914,8 @@
 
   // src/grid/colCountByWidth.ts
   function colCountByWidth(odd = false) {
-    const n = clamp(Math.round(dom.scroller.clientWidth / 230), 1, 8);
+    const w = dom.scroller.clientWidth;
+    const n = w < 700 ? clamp(Math.round(w / NARROW_COL), 1, 3) : clamp(Math.round(w / WIDE_COL), 3, 8);
     return odd && n > 2 && n % 2 === 0 ? n - 1 : n;
   }
 

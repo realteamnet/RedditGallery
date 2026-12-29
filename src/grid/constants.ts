@@ -11,3 +11,7 @@ export const MIN_AUTO_COL = 180;       // px: a column is never made narrower th
 // Auto columns by the window's height (0.1.9) instead of its width. Off: the user went back
 // to the width rule (0.1.15). The code stays.
 export const AUTO_BY_ROWS = false;
+
+// Auto columns by width: the width one column stands for, under and from 700px.
+export const NARROW_COL = 230;
+export const WIDE_COL = 300;

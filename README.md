@@ -98,7 +98,7 @@ nothing on another site until you switch it on there.
 ## Features
 
 - **Masonry grid** — wide pictures span two columns; new pages append
-  without reshuffling what is on screen. Pick the column count (on auto, one column for about every 230px of width); landscape items take two columns where there are four or more.
+  without reshuffling what is on screen. Pick the column count (on auto, by the width of the window: 3 columns from 700px, 4 from 1050, 5 from 1350, 6 from 1650, 7 from 1950, 8 from 2250); landscape items take two columns where there are four or more.
 - **Filters** — all, pictures, videos, animated, GIFs. Duplicates are skipped.
 - **Playback** — with the sound on, only the tile under the pointer is heard; everything that plays by itself stops when you leave the tab and starts again when you come back; global mute, autoplay all, gallery autoplay with a pace (1 to 5 seconds, or a number you type), and
   autoscroll at four speeds. Out of the box: muted, autoplay all on, gallery autoplay on.
